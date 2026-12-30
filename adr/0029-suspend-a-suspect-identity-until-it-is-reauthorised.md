@@ -82,6 +82,24 @@ flowchart LR
 5. **Levels 2 and 3 end in Git.** The reauthorisation names the suspension, and is approved by a person who is neither the suspect nor the owner. The controller removes an entry only with such an approval.
 6. **A suspension follows the chain.** By default it covers one identity in one realm ([ADR-0030](0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md)). From level 2 it covers all accounts of that person, and every AI agent that acts for them. [ADR-0031](0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md) proposes where that relation is kept.
 
+### Where the chain can be closed
+
+A trust chain passes several places, like a hole through [slices of cheese](../arc42/08-concepts-explained.md#the-picture-slices-of-cheese). It is closed when *one* of them closes. The list says who is suspended, and each place acts on it in its own way:
+
+| Place | How it closes | Works on | When |
+| :-- | :-- | :-- | :-- |
+| **Gateway and service:** Envoy with OPA | Refuses the request | Every kind of identity | First. The basis of this decision |
+| **Sign-in:** Keycloak | Ends the session, and gives no new token | Humans, AI agents | Next |
+| **Private network:** NetBird | Moves the device to a group that reaches nothing | Devices | Next |
+| **Inside a cluster:** Cilium | Refuses calls from the workload | Workloads | Later |
+| **Proof of a machine:** SPIRE | Bans the node, so that it cannot prove itself again | Nodes, devices | Later, by a person |
+| **End-user device** | Locks the session and closes the tunnel | Humans, devices | Later. A help, and never the only place |
+
+- **One closed place stops the chains that pass it, and no others.** An attacker may have another way that goes around it. So a suspension closes *all* places that can act, and the nearest one to the resource counts most.
+- **The device counts least.** Whoever controls it can move its slice back.
+- **Each place reads the list itself.** Where a product cannot do that, a small helper does it, with the right to change that one place and nothing more. No program holds the keys to two (P4).
+- **Closing is quick, and opening is careful.** Any place may close alone. All open again only after the reauthorisation above.
+
 A suspension is a decision of access management. The identity itself, and what it is entitled to, stay as they are ([ADR-0033](0033-separate-identity-management-from-access-management.md)).
 
 It is our own code, so it is written in Rust ([ADR-0007](0007-write-our-own-code-only-in-rust.md)). It belongs to the Telemetry layer, in the role of incident response.
@@ -125,18 +143,18 @@ This follows [ADR-0016](0016-fail-closed-fail-static-or-fail-loud.md).
 - **OPA is needed in more places.** Today it runs only where a decision depends on users or data. Every entrance must now ask: the edge gateway, the outbound proxy, calls between clusters and management interfaces.
 - **One new flow between zones:** Platform to Telemetry, to read the state of alerts. Fetching the list uses the flow that already carries policy.
 - **Rules for each violation** must be written and practised.
-- **One more program of our own** (risk R1).
+- **One more program of our own** (risk R1), and a small helper for each further place.
 
 **Not solved:**
 
-- **Calls inside a cluster.** They go through Cilium, which does not ask OPA ([ADR-0017](0017-use-cilium-service-mesh-between-services.md)). A suspended service can still call its neighbours. A person must refuse it with a Cilium rule in Git.
+- **Calls inside a cluster.** They go through Cilium, which does not ask OPA ([ADR-0017](0017-use-cilium-service-mesh-between-services.md)). A suspended service can still call its neighbours. Until Cilium has its own helper, a person must refuse it with a rule in Git.
 - **Cluster nodes.** Envoy sees the workload and not the machine below it. A person empties the node, and evicts it in SPIRE, so that it must attest again. SPIRE can also ban a node, which prevents that.
 - **An administrator's computer** is known by its private network address. A router that hides addresses (*masquerade*) breaks that link. [ADR-0032](0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md) proposes an identity for the device.
-- **Programs with their own session,** such as Forgejo, and access without HTTP, such as SSH. An Envoy in front covers the first. The second is open.
+- **Programs with their own session,** such as Forgejo, and access without HTTP, such as SSH. An Envoy in front covers the first. For the second, closing the private network cuts the way there, and has not been tested.
 - **Long connections.** Envoy asks when a request starts. A stream that is already open continues, so it needs a longest duration.
 - **A new copy of a service while Platform is down** has no list, and refuses. A copy of the list in each cluster would solve it.
 
-**Would change if accepted:** the Telemetry, Control and Edge layers, sections 5 to 8, the flow matrix, risks R1 and R7, a new risk for false suspensions, the runway (after EN8, together with EN10), and the C4 model. None of these has been changed yet.
+**Would change if accepted:** the Telemetry, Control and Edge layers, sections 5 to 8, the flow matrix, risks R1 and R7, a new risk for false suspensions, the runway (after EN8, EN9 and the governance of ADR-0031), and the C4 model. None of these has been changed yet.
 
 ## Verification
 
@@ -150,7 +168,8 @@ Nothing has been built or tested. Before this counts as working, show that:
 6. a third automatic suspension at level 2 within an hour is not made, and a person is asked;
 7. a list with a wrong signature is ignored, and with the controller stopped the last list still counts;
 8. events of a suspended service still reach Telemetry;
-9. each level has been practised once for each kind of identity, with the time written down.
+9. closing each place alone stops a chain that passes it, and the credentials of one helper change nothing in another place;
+10. each level has been practised once for each kind of identity, with the time written down.
 
 Checks 1 to 5 become numbered requirements if this record is accepted.
 
@@ -164,4 +183,5 @@ Read on 2026-12-30.
 - [SPIRE server: lifetimes, and evicting or banning a node](https://github.com/spiffe/spire/blob/main/doc/spire_server.md)
 - [SPIRE Controller Manager: reconciliation](https://github.com/spiffe/spire-controller-manager#reconciliation)
 - [NetBird: masquerade](https://docs.netbird.io/manage/network-routes/routing-traffic-to-private-networks)
-- The three levels, the limits and the comparison of the options are our own assessment. The numbers are starting points.
+- [J. Reason, *Human error: models and management*, BMJ 2000](https://pmc.ncbi.nlm.nih.gov/articles/PMC1117770/): the picture of the slices
+- The three levels, the places, the limits and the comparison of the options are our own assessment. The numbers are starting points.

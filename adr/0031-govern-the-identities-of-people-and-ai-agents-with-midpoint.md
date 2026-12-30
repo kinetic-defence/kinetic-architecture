@@ -64,7 +64,7 @@ Each identity has one source of truth (INT-01), and each has a human owner.
 6. **A limit stops mass changes.** A run that would close more than 5% of the accounts stops and asks. midPoint calls this a *threshold*.
 7. **midPoint does not lift a suspension.** ADR-0029 decides on trust now, and midPoint on access in general. An account can be right in midPoint and still suspended.
 8. **Configuration is in Git,** as midPoint's own XML, with the usual approval. Scripts in it stay at simple mappings, because larger logic would be our own code in another language ([ADR-0007](0007-write-our-own-code-only-in-rust.md)).
-9. **Place.** It belongs to the Intent layer, runs in the Platform zone, and is reached through the privileged realm.
+9. **Place.** It belongs to the Intent layer, runs in the Platform zone, and is reached through the privileged realm. That realm must therefore exist first: two people make the first privileged accounts by hand, and midPoint takes them over.
 
 ## Options considered
 
@@ -95,7 +95,7 @@ Each identity has one source of truth (INT-01), and each has a human owner.
 - **The connection to the everyday sign-in service** depends on which one the organisation has.
 - **How an agent's token shows for whom it acts.** Keycloak supports this kind of delegation only as a preview. Revoking a token does not revoke one that was exchanged for it, so the suspension list must name both the agent and the person.
 
-**Would change if accepted:** the Intent, Edge and Control layers, the ownership table, sections 3 and 5 to 8, the flow matrix (Platform to the everyday sign-in service, through the outbound proxy), a new risk for midPoint, the runway (between EN3 and EN4), and the C4 model. None of these has been changed yet.
+**Would change if accepted:** the Intent, Edge and Control layers, the ownership table, sections 3 and 5 to 8, the flow matrix (Platform to the everyday sign-in service, through the outbound proxy), a new risk for midPoint, the runway (after EN4, see the [proposed order](../arc42/07-runway.md#proposed-five-more-enablers-for-identity)), and the C4 model. None of these has been changed yet.
 
 ## Verification
 

@@ -61,7 +61,7 @@ Separate realms are not separate systems. This is what they share:
 
 | Shared | What could fail together | What limits it |
 | :-- | :-- | :-- |
-| One Keycloak, with one database | A flaw or an outage hits all three. Running sessions and the emergency account do not help if the program is down | Fast updates, two copies, and the [local way in](../arc42/07-runway.md#en4-let-people-in-one-way), which must not need Keycloak |
+| One Keycloak, with one database | A flaw or an outage hits all three. Running sessions and the emergency account do not help if the program is down | Fast updates, two copies, and the [local way in](../arc42/07-runway.md#en4-let-people-in-one-way), which must not need Keycloak ([ADR-0034](0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md), proposed) |
 | The master realm | Whoever controls it controls the other two | Few named administrators, limited roles, and an alert on each use |
 | The privileged realm feeds the master realm | A stolen privileged account may become root | Only listed accounts are passed on, and they cannot manage sign-in sources or users of the master realm |
 | A system that creates accounts in both sources | A stolen one opens both chains | Separate credentials for each source, and a second person to open privileged accounts ([ADR-0031](0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md), proposed) |

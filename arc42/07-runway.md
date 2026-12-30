@@ -246,6 +246,73 @@ Gate 3 is also tried while Perses is stopped: a warning must not depend on the s
 
 Questions 3 and 4 count before the first run of an autonomous attacker ([ADR-0022](../adr/0022-test-every-layer-continuously-in-three-ways.md)). Without such an attacker, the first two are enough.
 
+## Proposed: five more enablers for identity
+
+ADRs 0029 to 0034 are proposed and not accepted. **This section shows where they would fit, so that the order can be judged together with the decisions.** The twelve enablers above stay as they are. The numbers 13 to 17 are names, and not the order.
+
+```mermaid
+flowchart LR
+    E1["EN1<br/>Prove the joints"] --> E2["EN2<br/>Seed"] --> E3["EN3<br/>Signed delivery"]
+    E2 --> E13["<b>EN13</b><br/>Out-of-band road"] --> E4["EN4<br/>One way in,<br/>three realms"]
+    E3 --> E14["<b>EN14</b><br/>Privileged<br/>directory"] --> E4
+    E3 --> E5["EN5<br/>Workload identity"] --> E6["EN6<br/>Road to a person"]
+    E6 --> E8["EN8<br/>Watch"]
+    E6 --> E9["EN9<br/>Prove every call"]
+    E4 --> E7["EN7<br/>Count"]
+    E4 --> E15["<b>EN15</b><br/>Govern identities"]
+    E7 --> E17["<b>EN17</b><br/>Device identity"]
+    E9 --> E17
+    E15 --> E16["<b>EN16</b><br/>Suspend and<br/>reauthorise"]
+    E8 --> E16
+    E9 --> E16
+    classDef k fill:#1D4ED8,stroke:#162436,color:#FFFFFF
+    classDef p fill:#475569,stroke:#A5C0FF,color:#FFFFFF,stroke-dasharray:5 4
+    class E1,E2,E3,E4,E5,E6,E7,E8,E9 k
+    class E13,E14,E15,E16,E17 p
+```
+
+EN10 to EN12 follow as before, and are left out here.
+
+### Why this order
+
+- **The way to repair comes before the door is closed.** EN13 needs no other identity service, so it can be built early. EN4 then closes all other ways in.
+- **The directory comes before Keycloak, and midPoint after it.** The privileged realm needs accounts, and administrators of midPoint sign in through that realm. If midPoint had to come first, each would wait for the other. So two people make the first few privileged accounts by hand in EN14, and midPoint takes them over in EN15.
+- **Suspension comes late.** It needs the places that refuse (EN9), a known normal state (EN8), and the relation between a person and their accounts (EN15). Before that, a person suspends by hand.
+- **Devices need three things:** the list of devices (EN7), the realm of administrators (EN4) and the check of calls (EN9).
+- **AI agents wait for EN15 and EN9.** Before that they would have no owner on record, and nobody would check their calls.
+
+### Test these first, as part of EN1
+
+Five doubts can overturn a decision. Each can be tried on throwaway machines, without the rest of the platform.
+
+| Question | Decides | If the answer is no |
+| :-- | :-- | :-- |
+| Can a directory let midPoint switch an account off, and refuse to let it switch one on? | [ADR-0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md) | Look again at midPoint for privileged accounts |
+| Can NetBird be closed for its own passwords? | [ADR-0030](../adr/0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md) | Another product for private access |
+| Can midPoint create the client of an AI agent in Keycloak, without rights over other clients? | [ADR-0033](../adr/0033-separate-identity-management-from-access-management.md) | A small service in between |
+| Can a normal browser show the identity of its device? | [ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md) | A certificate in the TPM, without SPIRE |
+| Is a suspended identity refused at its next request, while its token is valid? | [ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md) | Shorter lifetimes, and suspension by hand |
+
+### Gates
+
+| Enabler | Needs | 1 | 2 | 3 | 4 |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| **EN13. Out-of-band road** ([ADR-0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md)) | EN2 | Is a console reached with every identity service switched off? | Is it invisible from the internet? | Do a connection and a failed sign-in each reach a phone over the second road? | Does Guacamole hold no password of a console? |
+| **EN14. Privileged directory** ([ADR-0030](../adr/0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md)) | EN3 | Is it restored from a backup in isolation? | Does a new privileged account need two people? | Is it independent of the everyday sign-in service? | Is every account named, with an owner? |
+| **EN15. Govern identities** ([ADR-0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md)) | EN4 | Is a leaver closed in both chains in one run? | Are midPoint's own credentials unable to open privileged access? | Does a run that closes too many accounts stop? | Does an agent without an owner get no token? |
+| **EN16. Suspend and reauthorise** ([ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md)) | EN8, EN9, EN15 | Is each kind of identity refused at its next request? | Does each level give trust back only in its own way? | Did it watch for a full business cycle first? | Can the controller change nothing else? |
+| **EN17. Device identity** ([ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)) | EN4, EN7, EN9 | Is a valid session refused from a device that is not listed? | Does a copied disk give no identity? | Is Tetragon's silence noticed? | Have those who represent the staff been heard? |
+
+After EN6, question 3 of EN13 is asked again: the same alerts must then also arrive through Alertmanager and ntfy.
+
+**EN4 changes as well:** it brings three realms in place of one, and its question 4 is answered by EN13. [ADR-0033](../adr/0033-separate-identity-management-from-access-management.md) has no enabler of its own. Its checks belong to the gates of EN4 and EN15.
+
+### From runway to roadmap
+
+The runway gives the order, and not the dates. For a plan, each enabler becomes one piece of work with an owner, its four questions as the definition of done, and the enablers that it needs as its only dependencies. Dates follow from the team and the budget.
+
+A gate also judges the *product*. [ADR-0035](../adr/0035-judge-each-product-by-the-capability-that-it-provides.md) proposes that this does not end when the gate opens: each product is judged again at every new version, every three months and every year.
+
 ## Where the runway can stop
 
 A runway that is longer than the planes need is waste. These are sensible places to stop, or to pause:

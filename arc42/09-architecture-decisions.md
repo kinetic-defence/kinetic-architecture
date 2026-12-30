@@ -56,6 +56,8 @@ Each important decision has an **architecture decision record** (ADR): a short n
 | [0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md) | Govern the identities of people and AI agents with midPoint | Proposed |
 | [0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md) | Give end-user devices their own identity, starting with Linux administrator workstations | Proposed |
 | [0033](../adr/0033-separate-identity-management-from-access-management.md) | Separate identity management from access management | Proposed |
+| [0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md) | Reach consoles out of band with Guacamole when identity services are down | Proposed |
+| [0035](../adr/0035-judge-each-product-by-the-capability-that-it-provides.md) | Judge each product by the capability that it provides | Proposed |
 
 ### How they depend on each other
 
@@ -126,8 +128,16 @@ flowchart BT
     A32 --> A29
     A32 --> A14
     A32 --> A24
+    A34["0034 proposed<br/>Guacamole,<br/>out of band"] --> A15
+    A34 --> A16
+    A34 --> A30
+    A34 --> A33
+    A34 --> A27
+    A35["0035 proposed<br/>Capability first"] --> A6
+    A35 --> A22
+    A35 --> A16
     classDef p fill:#475569,stroke:#A5C0FF,color:#FFFFFF,stroke-dasharray:5 4
-    class A29,A30,A31,A32,A33 p
+    class A29,A30,A31,A32,A33,A34,A35 p
     classDef k fill:#1D4ED8,stroke:#162436,color:#FFFFFF
     classDef n fill:#475569,stroke:#162436,color:#FFFFFF
     classDef d fill:#162436,stroke:#A5C0FF,color:#FFFFFF
@@ -135,7 +145,7 @@ flowchart BT
     class A1,A2,A4,A5,A6,A7,A8,A9,A10,A11,A12,A14,A15,A16,A17,A18,A19,A20,A21,A22,A23,A24,A25,A26,A27,A28 h
 ```
 
-**Five are left to decide:** 0029 to 0033. Decide 0033 first, because the others build on it, then 0030, 0031, 0029 and 0032. 0028 answers the question of 0002 about firewall platforms. 0027 changes one point of 0019: who shows, and who warns. The [runway](07-runway.md#decisions-that-the-runway-waits-for) lists other choices that it still waits for. 0017 takes the place of both 0003 and 0013.
+**Seven are left to decide:** 0029 to 0035. Decide 0033 first, because the others on identity build on it, then 0030, 0034, 0031, 0029 and 0032. 0035 stands alone. 0028 answers the question of 0002 about firewall platforms. 0027 changes one point of 0019: who shows, and who warns. The [runway](07-runway.md#decisions-that-the-runway-waits-for) lists other choices that it still waits for. 0017 takes the place of both 0003 and 0013.
 
 0002, 0009, 0012, 0017 to 0020 and 0022 to 0028 were accepted with tests still open. Each record names them under Verification.
 

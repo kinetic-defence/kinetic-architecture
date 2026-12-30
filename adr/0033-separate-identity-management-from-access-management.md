@@ -67,6 +67,10 @@ flowchart LR
 
 "Identity is the perimeter" says what may *grant* access. It does not say that nothing else may *refuse* it. A stolen identity passes an identity check. The zones ([ADR-0015](0015-five-zones-with-default-deny-between-them.md)) and the limits in the kernel then still hold it back, as P4 asks.
 
+### One exception
+
+The out-of-band road ([ADR-0034](0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md)) keeps its own few accounts and checks them itself, because it must work when both sides are down.
+
 ## Options considered
 
 | Option | For | Against |
