@@ -15,7 +15,7 @@ Proposed
 3. **AI agents.** They act like people, choosing their own steps, but have no owner on record and no end date.
 4. **Reauthorisation.** [ADR-0029](0029-suspend-a-suspect-identity-until-it-is-reauthorised.md) needs to know which accounts and agents belong to the same person.
 
-This task is called **identity governance**: to decide and record who should have which access, why, and until when.
+This task is called **identity governance**: to decide and record who should have which access, why, and until when. It is identity management, and stays apart from access management ([ADR-0033](0033-separate-identity-management-from-access-management.md)).
 
 ## Decision
 

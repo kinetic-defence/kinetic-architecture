@@ -54,6 +54,8 @@ Each important decision has an **architecture decision record** (ADR): a short n
 | [0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md) | Suspend a suspect identity until it is reauthorised | Proposed |
 | [0030](../adr/0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md) | Separate everyday, privileged and root access into three trust chains | Proposed |
 | [0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md) | Govern the identities of people and AI agents with midPoint | Proposed |
+| [0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md) | Give end-user devices their own identity, starting with Linux administrator workstations | Proposed |
+| [0033](../adr/0033-separate-identity-management-from-access-management.md) | Separate identity management from access management | Proposed |
 
 ### How they depend on each other
 
@@ -115,8 +117,17 @@ flowchart BT
     A31 --> A2
     A31 --> A6
     A29 --> A30
+    A33["0033 proposed<br/>Identity apart<br/>from access"] --> A1
+    A30 --> A33
+    A31 --> A33
+    A29 --> A33
+    A32["0032 proposed<br/>Device identity"] --> A33
+    A32 --> A30
+    A32 --> A29
+    A32 --> A14
+    A32 --> A24
     classDef p fill:#475569,stroke:#A5C0FF,color:#FFFFFF,stroke-dasharray:5 4
-    class A29,A30,A31 p
+    class A29,A30,A31,A32,A33 p
     classDef k fill:#1D4ED8,stroke:#162436,color:#FFFFFF
     classDef n fill:#475569,stroke:#162436,color:#FFFFFF
     classDef d fill:#162436,stroke:#A5C0FF,color:#FFFFFF
@@ -124,7 +135,7 @@ flowchart BT
     class A1,A2,A4,A5,A6,A7,A8,A9,A10,A11,A12,A14,A15,A16,A17,A18,A19,A20,A21,A22,A23,A24,A25,A26,A27,A28 h
 ```
 
-**Three are left to decide:** 0029 to 0031. Decide 0030 first, because the other two build on it. 0028 answers the question of 0002 about firewall platforms. 0027 changes one point of 0019: who shows, and who warns. The [runway](07-runway.md#decisions-that-the-runway-waits-for) lists other choices that it still waits for. 0017 takes the place of both 0003 and 0013.
+**Five are left to decide:** 0029 to 0033. Decide 0033 first, because the others build on it, then 0030, 0031, 0029 and 0032. 0028 answers the question of 0002 about firewall platforms. 0027 changes one point of 0019: who shows, and who warns. The [runway](07-runway.md#decisions-that-the-runway-waits-for) lists other choices that it still waits for. 0017 takes the place of both 0003 and 0013.
 
 0002, 0009, 0012, 0017 to 0020 and 0022 to 0028 were accepted with tests still open. Each record names them under Verification.
 

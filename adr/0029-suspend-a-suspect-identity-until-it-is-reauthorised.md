@@ -82,6 +82,8 @@ flowchart LR
 5. **Levels 2 and 3 end in Git.** The reauthorisation names the suspension, and is approved by a person who is neither the suspect nor the owner. The controller removes an entry only with such an approval.
 6. **A suspension follows the chain.** By default it covers one identity in one realm ([ADR-0030](0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md)). From level 2 it covers all accounts of that person, and every AI agent that acts for them. [ADR-0031](0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md) proposes where that relation is kept.
 
+A suspension is a decision of access management. The identity itself, and what it is entitled to, stay as they are ([ADR-0033](0033-separate-identity-management-from-access-management.md)).
+
 It is our own code, so it is written in Rust ([ADR-0007](0007-write-our-own-code-only-in-rust.md)). It belongs to the Telemetry layer, in the role of incident response.
 
 ### What it may do without a person
@@ -129,7 +131,7 @@ This follows [ADR-0016](0016-fail-closed-fail-static-or-fail-loud.md).
 
 - **Calls inside a cluster.** They go through Cilium, which does not ask OPA ([ADR-0017](0017-use-cilium-service-mesh-between-services.md)). A suspended service can still call its neighbours. A person must refuse it with a Cilium rule in Git.
 - **Cluster nodes.** Envoy sees the workload and not the machine below it. A person empties the node, and evicts it in SPIRE, so that it must attest again. SPIRE can also ban a node, which prevents that.
-- **An administrator's computer** is known by its private network address. A router that hides addresses (*masquerade*) breaks that link.
+- **An administrator's computer** is known by its private network address. A router that hides addresses (*masquerade*) breaks that link. [ADR-0032](0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md) proposes an identity for the device.
 - **Programs with their own session,** such as Forgejo, and access without HTTP, such as SSH. An Envoy in front covers the first. The second is open.
 - **Long connections.** Envoy asks when a request starts. A stream that is already open continues, so it needs a longest duration.
 - **A new copy of a service while Platform is down** has no list, and refuses. A copy of the list in each cluster would solve it.

@@ -14,6 +14,8 @@ A **trust chain** is the row of things that must all be right before access is g
 
 A **realm** in Keycloak is a closed set of users, credentials, roles and clients. Keycloak describes realms as isolated from one another.
 
+This record is about *access* management. Who exists and what they are entitled to is decided elsewhere ([ADR-0033](0033-separate-identity-management-from-access-management.md)).
+
 ## Decision
 
 **Access of people is split into three realms. Each has its own source of accounts, its own proof and its own list of services. No service accepts tokens of two realms.**
@@ -63,7 +65,7 @@ Separate realms are not separate systems. This is what they share:
 | The master realm | Whoever controls it controls the other two | Few named administrators, limited roles, and an alert on each use |
 | The privileged realm feeds the master realm | A stolen privileged account may become root | Only listed accounts are passed on, and they cannot manage sign-in sources or users of the master realm |
 | A system that creates accounts in both sources | A stolen one opens both chains | Separate credentials for each source, and a second person to open privileged accounts ([ADR-0031](0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md), proposed) |
-| The person's own computer | Both sign-ins happen on the same machine | A hardware key asks for a touch each time. A separate machine for administration is stronger, and is not required here |
+| The person's own computer | Both sign-ins happen on the same machine | A hardware key asks for a touch each time. [ADR-0032](0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md) proposes that the machine proves itself too |
 
 ## Options considered
 
