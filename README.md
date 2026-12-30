@@ -69,13 +69,13 @@ The first checks notes, links, requirement IDs, ADRs, images, logos and workflow
 
 ## Website
 
-<https://kinetic-defence.github.io/kinetic-defence-architecture/> shows the notes, decisions and model of `main`. [structurizr-site-generatr](https://github.com/avisi-cloud/structurizr-site-generatr) (Apache-2.0) makes the pages, as it does for [Linux Hello](https://linuxhello.github.io/linux-hello-architecture/main/). Nothing is written for the website alone.
+<https://kinetic-defence.github.io/kinetic-architecture/> shows the notes, decisions and model of `main`. [structurizr-site-generatr](https://github.com/avisi-cloud/structurizr-site-generatr) (Apache-2.0) makes the pages, as it does for [Linux Hello](https://linuxhello.github.io/linux-hello-architecture/main/). Nothing is written for the website alone.
 
 ```bash
 cargo xtask site
 ```
 
-This builds the website in `target/site` and checks its links. It needs Docker or Podman. To read the result, serve `target/site` with any web server and open `/kinetic-defence-architecture/`. The website hosts its own fonts and scripts, so a visitor makes no third-party requests.
+This builds the website in `target/site` and checks its links. It needs Docker or Podman. To read the result, serve `target/site` with any web server and open `/kinetic-architecture/`. The website hosts its own fonts and scripts, so a visitor makes no third-party requests.
 
 ## Contributing
 

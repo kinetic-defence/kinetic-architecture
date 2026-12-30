@@ -6,7 +6,7 @@ resolver = "3"
 edition = "2024"
 license = "MIT"
 publish = false
-repository = "https://github.com/kinetic-defence/kinetic-defence-architecture"
+repository = "https://github.com/kinetic-defence/kinetic-architecture"
 rust-version = "1.99"
 
 [workspace.lints.rust]
