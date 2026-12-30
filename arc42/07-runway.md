@@ -246,9 +246,9 @@ Gate 3 is also tried while Perses is stopped: a warning must not depend on the s
 
 Questions 3 and 4 count before the first run of an autonomous attacker ([ADR-0022](../adr/0022-test-every-layer-continuously-in-three-ways.md)). Without such an attacker, the first two are enough.
 
-## Proposed: five more enablers for identity
+## Proposed: six more enablers
 
-ADRs 0029 to 0034 are proposed and not accepted. **This section shows where they would fit, so that the order can be judged together with the decisions.** The twelve enablers above stay as they are. The numbers 13 to 17 are names, and not the order.
+ADRs 0029 to 0034, and 0036 to 0038 are proposed and not accepted. **This section shows where they would fit, so that the order can be judged together with the decisions.** The twelve enablers above stay as they are. The numbers 13 to 18 are names, and not the order.
 
 ```mermaid
 flowchart LR
@@ -265,10 +265,11 @@ flowchart LR
     E15 --> E16["<b>EN16</b><br/>Suspend and<br/>reauthorise"]
     E8 --> E16
     E9 --> E16
+    E6 --> E18["<b>EN18</b><br/>Decoys"]
     classDef k fill:#1D4ED8,stroke:#162436,color:#FFFFFF
     classDef p fill:#475569,stroke:#A5C0FF,color:#FFFFFF,stroke-dasharray:5 4
     class E1,E2,E3,E4,E5,E6,E7,E8,E9 k
-    class E13,E14,E15,E16,E17 p
+    class E13,E14,E15,E16,E17,E18 p
 ```
 
 EN10 to EN12 follow as before, and are left out here.
@@ -279,6 +280,7 @@ EN10 to EN12 follow as before, and are left out here.
 - **The directory comes before Keycloak, and midPoint after it.** The privileged realm needs accounts, and administrators of midPoint sign in through that realm. If midPoint had to come first, each would wait for the other. So two people make the first few privileged accounts by hand in EN14, and midPoint takes them over in EN15.
 - **Suspension comes late.** It needs the places that refuse (EN9), a known normal state (EN8), and the relation between a person and their accounts (EN15). Before that, a person suspends by hand.
 - **Devices need three things:** the list of devices (EN7), the realm of administrators (EN4) and the check of calls (EN9).
+- **Decoys can start early.** False credentials need only the road to a person (EN6), and cost little. The labyrinth waits for EN16, because an intruder is led there only after everything real is closed.
 - **AI agents wait for EN15 and EN9.** Before that they would have no owner on record, and nobody would check their calls.
 
 ### Test these first, as part of EN1
@@ -302,10 +304,11 @@ Five doubts can overturn a decision. Each can be tried on throwaway machines, wi
 | **EN15. Govern identities** ([ADR-0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md)) | EN4 | Is a leaver closed in both chains in one run? | Are midPoint's own credentials unable to open privileged access? | Does a run that closes too many accounts stop? | Does an agent without an owner get no token? |
 | **EN16. Suspend and reauthorise** ([ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md)) | EN8, EN9, EN15 | Is each kind of identity refused at its next request? | Does each level give trust back only in its own way? | Did it watch for a full business cycle first? | Can the controller change nothing else? |
 | **EN17. Device identity** ([ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)) | EN4, EN7, EN9 | Is a valid session refused from a device that is not listed? | Does a copied disk give no identity? | Is Tetragon's silence noticed? | Have those who represent the staff been heard? |
+| **EN18. Decoys** ([ADR-0036](../adr/0036-slow-watch-and-steer-an-intruder-instead-of-only-refusing.md)) | EN6, and EN16 for the labyrinth | Does a used false credential reach a person in time? | Can nothing real be reached from a decoy? | Does the attacker in the closed range need longer with decoys? | Do other alerts still arrive while decoys are flooded? |
 
 After EN6, question 3 of EN13 is asked again: the same alerts must then also arrive through Alertmanager and ntfy.
 
-**EN4 changes as well:** it brings three realms in place of one, and its question 4 is answered by EN13. [ADR-0033](../adr/0033-separate-identity-management-from-access-management.md) has no enabler of its own. Its checks belong to the gates of EN4 and EN15.
+**EN4 changes as well:** it brings three realms in place of one, and its question 4 is answered by EN13. [ADR-0033](../adr/0033-separate-identity-management-from-access-management.md) has no enabler of its own. Its checks belong to the gates of EN4 and EN15. Nor has [ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md): its gates for changes belong to EN3, because everything after it is delivered through them, and its check at admission to EN10. The declared roles of [ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md) are watched in EN8 and enforced in EN10.
 
 ### From runway to roadmap
 

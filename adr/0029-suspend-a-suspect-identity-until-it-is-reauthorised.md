@@ -111,7 +111,7 @@ A suspension can be undone, so a program may start one. It can still stop work, 
 - **Two different sources** must report the same identity within 10 minutes, for example Tetragon and a service proxy. One source is enough only for level 1.
 - **At most two automatic suspensions in an hour** at levels 2 and 3. After that it asks a person.
 - **Each service has a setting in Git:** suspend, or ask first. All copies of a service share one name, so a suspension stops all of them.
-- **Never suspended automatically:** the emergency account, the controller, and the road that carries events to Telemetry. A suspect that falls silent would hide the evidence.
+- **Never closed as a whole automatically:** the emergency account, and the parts that all others need, such as Keycloak, the controller and the road to Telemetry. They are not trusted more than others. Their forbidden action is refused, and the copy that tried it is replaced ([ADR-0038](0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md)).
 - **It starts by watching.** For a full business cycle it only reports what it would have suspended.
 
 ### When it fails
@@ -147,7 +147,7 @@ This follows [ADR-0016](0016-fail-closed-fail-static-or-fail-loud.md).
 
 **Not solved:**
 
-- **Calls inside a cluster.** They go through Cilium, which does not ask OPA ([ADR-0017](0017-use-cilium-service-mesh-between-services.md)). A suspended service can still call its neighbours. Until Cilium has its own helper, a person must refuse it with a rule in Git.
+- **Calls inside a cluster.** They go through Cilium, which does not ask OPA ([ADR-0017](0017-use-cilium-service-mesh-between-services.md)). [ADR-0038](0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md) proposes that the called service checks the identity itself, which would close this gap. A suspended service can still call its neighbours. Until Cilium has its own helper, a person must refuse it with a rule in Git.
 - **Cluster nodes.** Envoy sees the workload and not the machine below it. A person empties the node, and evicts it in SPIRE, so that it must attest again. SPIRE can also ban a node, which prevents that.
 - **An administrator's computer** is known by its private network address. A router that hides addresses (*masquerade*) breaks that link. [ADR-0032](0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md) proposes an identity for the device.
 - **Programs with their own session,** such as Forgejo, and access without HTTP, such as SSH. An Envoy in front covers the first. For the second, closing the private network cuts the way there, and has not been tested.

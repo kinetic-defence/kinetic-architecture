@@ -58,6 +58,9 @@ Each important decision has an **architecture decision record** (ADR): a short n
 | [0033](../adr/0033-separate-identity-management-from-access-management.md) | Separate identity management from access management | Proposed |
 | [0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md) | Reach consoles out of band with Guacamole when identity services are down | Proposed |
 | [0035](../adr/0035-judge-each-product-by-the-capability-that-it-provides.md) | Judge each product by the capability that it provides | Proposed |
+| [0036](../adr/0036-slow-watch-and-steer-an-intruder-instead-of-only-refusing.md) | Slow, watch and steer an intruder instead of only refusing | Proposed |
+| [0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md) | Treat every change as hostile until it has passed the gates | Proposed |
+| [0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md) | Trust nothing by itself, and act when anything leaves its declared role | Proposed |
 
 ### How they depend on each other
 
@@ -136,8 +139,22 @@ flowchart BT
     A35["0035 proposed<br/>Capability first"] --> A6
     A35 --> A22
     A35 --> A16
+    A36["0036 proposed<br/>Slow, watch, steer"] --> A29
+    A36 --> A15
+    A36 --> A22
+    A36 --> A27
+    A37["0037 proposed<br/>Hostile until<br/>proven"] --> A12
+    A37 --> A11
+    A37 --> A25
+    A37 --> A29
+    A38["0038 proposed<br/>Declared roles"] --> A1
+    A38 --> A16
+    A38 --> A26
+    A38 --> A17
+    A33 --> A38
+    A29 --> A38
     classDef p fill:#475569,stroke:#A5C0FF,color:#FFFFFF,stroke-dasharray:5 4
-    class A29,A30,A31,A32,A33,A34,A35 p
+    class A29,A30,A31,A32,A33,A34,A35,A36,A37,A38 p
     classDef k fill:#1D4ED8,stroke:#162436,color:#FFFFFF
     classDef n fill:#475569,stroke:#162436,color:#FFFFFF
     classDef d fill:#162436,stroke:#A5C0FF,color:#FFFFFF
@@ -145,7 +162,7 @@ flowchart BT
     class A1,A2,A4,A5,A6,A7,A8,A9,A10,A11,A12,A14,A15,A16,A17,A18,A19,A20,A21,A22,A23,A24,A25,A26,A27,A28 h
 ```
 
-**Seven are left to decide:** 0029 to 0035. Decide 0033 first, because the others on identity build on it, then 0030, 0034, 0031, 0029 and 0032. 0035 stands alone. 0028 answers the question of 0002 about firewall platforms. 0027 changes one point of 0019: who shows, and who warns. The [runway](07-runway.md#decisions-that-the-runway-waits-for) lists other choices that it still waits for. 0017 takes the place of both 0003 and 0013.
+**Ten are left to decide:** 0029 to 0038. Decide 0038 and 0033 first, because the others build on them, then 0030, 0034, 0031, 0029, 0032 and 0036. 0035 stands alone, and most of 0037 can be decided without the others. 0028 answers the question of 0002 about firewall platforms. 0027 changes one point of 0019: who shows, and who warns. The [runway](07-runway.md#decisions-that-the-runway-waits-for) lists other choices that it still waits for. 0017 takes the place of both 0003 and 0013.
 
 0002, 0009, 0012, 0017 to 0020 and 0022 to 0028 were accepted with tests still open. Each record names them under Verification.
 

@@ -91,11 +91,11 @@ Each identity has one source of truth (INT-01), and each has a human owner.
 
 **Not solved:**
 
-- **The internal directory is not chosen.** It must be able to enforce rule 2 value by value: midPoint may switch off, but not on. If no candidate can, the choice in this record must be looked at again.
+- **The internal directory is not chosen.** It must be able to enforce rule 2: midPoint may switch off, but not on. OpenLDAP is the first candidate, because its access rules treat *adding* a value and *deleting* one as two separate rights. Whether that is enough is the [first test](#the-first-test-off-but-not-on). If no candidate passes, the choice in this record must be looked at again.
 - **The connection to the everyday sign-in service** depends on which one the organisation has.
 - **How an agent's token shows for whom it acts.** Keycloak supports this kind of delegation only as a preview. Revoking a token does not revoke one that was exchanged for it, so the suspension list must name both the agent and the person.
 
-**Would change if accepted:** the Intent, Edge and Control layers, the ownership table, sections 3 and 5 to 8, the flow matrix (Platform to the everyday sign-in service, through the outbound proxy), a new risk for midPoint, the runway (after EN4, see the [proposed order](../arc42/07-runway.md#proposed-five-more-enablers-for-identity)), and the C4 model. None of these has been changed yet.
+**Would change if accepted:** the Intent, Edge and Control layers, the ownership table, sections 3 and 5 to 8, the flow matrix (Platform to the everyday sign-in service, through the outbound proxy), a new risk for midPoint, the runway (after EN4, see the [proposed order](../arc42/07-runway.md#proposed-six-more-enablers)), and the C4 model. None of these has been changed yet.
 
 ## Verification
 
@@ -112,6 +112,29 @@ Nothing has been installed or tested. Before this counts as working, show that:
 
 Checks 1 to 4 and 6 become numbered requirements if this record is accepted.
 
+### The first test: off, but not on
+
+This test comes first, because it can overturn this record. It needs three throwaway machines: OpenLDAP, midPoint and Keycloak. The lock is a value that is *added* to the account. midPoint gets the right to add it (`=a`) and not to delete it (`=z`). For groups it is the reverse: it may delete a member, and not add one.
+
+| | Try with midPoint's own credentials | Must be |
+| :-: | :-- | :-- |
+| 1 | Lock an account, and remove it from a group | Allowed |
+| 2 | Remove the lock, or replace its value | Refused |
+| 3 | Add an account to a group | Refused |
+| 4 | Delete an account and make it again without the lock, or rename it | Refused, or the new account is in no group |
+| 5 | Set a password or a key of an account | Refused |
+| 6 | Change the access rules themselves | Refused |
+
+Then, with the parts together:
+
+| | Try | Must be |
+| :-: | :-- | :-- |
+| 7 | A second person removes the lock with their own account | Allowed, and recorded |
+| 8 | A locked person signs in to Keycloak with a hardware key | Refused. **This is the most doubtful one:** the key is checked by Keycloak and not by the directory, so Keycloak may not notice the lock |
+| 9 | midPoint runs its normal comparison with the directory twice | No errors, and no attempt to undo the lock |
+
+**Passed** when all nine are as expected. If 2 to 6 fail, try the next directory: 389 Directory Server is the second candidate, and its access rules have not been read yet. If only 8 fails, the lock must also reach Keycloak, for example through a group that it asks for at each sign-in.
+
 ## Sources
 
 Read on 2026-12-30.
@@ -121,4 +144,5 @@ Read on 2026-12-30.
 - [midPoint: licence](https://github.com/Evolveum/midpoint/blob/master/LICENSE), and [EUPL-1.2 at the Open Source Initiative](https://opensource.org/license/eupl-1-2)
 - [Keycloak: token exchange, and what is preview](https://www.keycloak.org/securing-apps/token-exchange)
 - [Apache Syncope](https://syncope.apache.org/)
+- [OpenLDAP 2.6: `slapd.access`, separate rights to add and to delete values](https://www.openldap.org/software/man.cgi?query=slapd.access&sektion=5&apropos=0&manpath=OpenLDAP+2.6-Release)
 - The rules, the numbers and the comparison of the options are our own assessment. The numbers are starting points.
