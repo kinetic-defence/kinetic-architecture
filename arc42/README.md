@@ -61,4 +61,4 @@ Diagrams with the title "Container View", "Dynamic View" and similar are generat
 cargo xtask model
 ```
 
-Pictures in [`assets/diagrams/`](../assets/diagrams/) and small flowcharts explain an idea. They are drawn by hand. On GitHub, use the controls on a diagram to zoom. On the [website](https://kinetic-defence.github.io/kinetic-defence-architecture/), select the caption under a system diagram.
+Pictures in [`assets/diagrams/`](../assets/diagrams/) and small flowcharts explain an idea. They are drawn by hand. On GitHub, use the controls on a diagram to zoom. On the [website](https://kinetic-defence.github.io/kinetic-architecture/), select the caption under a system diagram.

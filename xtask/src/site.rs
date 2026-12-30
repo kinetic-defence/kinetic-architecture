@@ -14,8 +14,8 @@ use std::process::Command;
 /// structurizr-site-generatr 1.6.0, pinned by digest.
 const IMAGE: &str = "ghcr.io/avisi-cloud/structurizr-site-generatr@sha256:2eebdc64f109b0b308e11a821bf2a8f40dd4e5a777cf8b7a2123342e62cf2d5c";
 /// The path of the site on GitHub Pages, which is the name of the repository.
-const BASE: &str = "/kinetic-defence-architecture/";
-const GITHUB: &str = "https://github.com/kinetic-defence/kinetic-defence-architecture";
+const BASE: &str = "/kinetic-architecture/";
+const GITHUB: &str = "https://github.com/kinetic-defence/kinetic-architecture";
 
 /// The browser libraries that the generator's pages load: name and version, SHA-512 of the npm
 /// package, and the files to keep. The generator would load them from a public CDN. We host them,
@@ -70,7 +70,7 @@ const SITE_DSL: &str = r##"workspace extends workspace.dsl {
             "generatr.markdown.flexmark.extensions" "Tables,AnchorLink,GfmStrikethrough"
             // This exporter keeps the colours that workspace.dsl gives to each kind of element.
             "generatr.site.exporter" "structurizr"
-            "generatr.site.cdn" "/kinetic-defence-architecture/vendor"
+            "generatr.site.cdn" "/kinetic-architecture/vendor"
             "generatr.style.colors.primary" "#162436"
             "generatr.style.colors.secondary" "#ffffff"
             "generatr.style.logoPath" "logo.svg"
@@ -559,7 +559,7 @@ mod tests {
         ]);
         assert_eq!(
             staged(&pages, "arc42/a.md"),
-            "# A\n[1](/2.-b/#x-y) [2](/decisions/3/) [`3`](https://github.com/kinetic-defence/kinetic-defence-architecture/blob/main/LICENSE) [4](https://x.y) `[5](b.md)`\n```\n[6](b.md)\n```\n"
+            "# A\n[1](/2.-b/#x-y) [2](/decisions/3/) [`3`](https://github.com/kinetic-defence/kinetic-architecture/blob/main/LICENSE) [4](https://x.y) `[5](b.md)`\n```\n[6](b.md)\n```\n"
         );
     }
 
@@ -617,7 +617,7 @@ mod tests {
         let clean = check(&site).unwrap();
         let bad = "<a href=\"none/\"><a href=\"b/#no\"><a xlink:href=\"c/\"><a href=\"../../\">\
                    <script src=\"https://x.y/z.js\"><link rel=\"stylesheet\" href=\"//x.y/z.css\">\
-                   <script>import mermaid from '/kinetic-defence-architecture/vendor/m.mjs';";
+                   <script>import mermaid from '/kinetic-architecture/vendor/m.mjs';";
         write(&site.join("index.html"), bad).unwrap();
         let broken = check(&site).unwrap();
         std::fs::remove_dir_all(&site).unwrap();
