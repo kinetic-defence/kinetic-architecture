@@ -62,6 +62,7 @@ Each important decision has an **architecture decision record** (ADR): a short n
 | [0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md) | Treat every change as hostile until it has passed the gates | Accepted |
 | [0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md) | Trust nothing by itself, and act when anything leaves its declared role | Accepted |
 | [0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md) | Let the called service check the identity of its caller | Accepted |
+| [0040](../adr/0040-show-every-gap-between-the-architecture-and-what-runs-in-a-console-of-our-own.md) | Show every gap between the architecture and what runs in a console of our own | Accepted |
 
 ### How they depend on each other
 
@@ -157,16 +158,21 @@ flowchart BT
     A39 --> A16
     A33 --> A38
     A29 --> A38
+    A40["0040<br/>Gap console"] --> A6
+    A40 --> A22
+    A40 --> A27
+    A40 --> A35
+    A40 --> A37
     classDef k fill:#1D4ED8,stroke:#162436,color:#FFFFFF
     classDef n fill:#475569,stroke:#162436,color:#FFFFFF
     classDef d fill:#162436,stroke:#A5C0FF,color:#FFFFFF
     classDef h fill:#0F766E,stroke:#162436,color:#FFFFFF
-    class A1,A2,A4,A5,A6,A7,A8,A9,A10,A11,A12,A14,A15,A16,A17,A18,A19,A20,A21,A22,A23,A24,A25,A26,A27,A28,A29,A30,A31,A32,A33,A34,A35,A36,A37,A38,A39 h
+    class A1,A2,A4,A5,A6,A7,A8,A9,A10,A11,A12,A14,A15,A16,A17,A18,A19,A20,A21,A22,A23,A24,A25,A26,A27,A28,A29,A30,A31,A32,A33,A34,A35,A36,A37,A38,A39,A40 h
 ```
 
-**No record is left to decide.** 0028 answers the question of 0002 about firewall platforms. 0027 changes one point of 0019: who shows, and who warns. 0039 carries out 0038, and changes 0017: the called service checks its caller, and Cilium is the fallback. 0034 adds one named exception to the five zones of 0015. 0037 adds a third group of runners to 0012. 0032 adds a trust domain for devices to 0014. The [runway](07-runway.md#decisions-that-the-runway-waits-for) lists other choices that it still waits for. 0017 takes the place of both 0003 and 0013.
+**No record is left to decide.** 0040 adds a console that shows the gaps, beside the dashboards of 0027. 0028 answers the question of 0002 about firewall platforms. 0027 changes one point of 0019: who shows, and who warns. 0039 carries out 0038, and changes 0017: the called service checks its caller, and Cilium is the fallback. 0034 adds one named exception to the five zones of 0015. 0037 adds a third group of runners to 0012. 0032 adds a trust domain for devices to 0014. The [runway](07-runway.md#decisions-that-the-runway-waits-for) lists other choices that it still waits for. 0017 takes the place of both 0003 and 0013.
 
-0002, 0009, 0012, 0017 to 0020, and 0022 to 0039 were accepted with tests still open. Each record names them under Verification.
+0002, 0009, 0012, 0017 to 0020, and 0022 to 0040 were accepted with tests still open. Each record names them under Verification.
 
 ## 9.2 What a status means
 
