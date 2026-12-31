@@ -112,7 +112,7 @@ ADR-0012 had two: test and deploy. The release group is new, because whoever sig
 - **Forgejo itself.** Its administrator can change what looks approved (risk R14). Signing in OpenBao limits this, and does not end it.
 - **A flaw that nobody knows yet.** Only the limits at run time help.
 
-**Follows from this decision:** principle P6, the Kernel and Intent layers, the threat model's row on supply chain attacks, sections 5 to 8, risks R2 and R14, the gates of EN3 and EN10, and the C4 model. The principles are changed. The rest is not yet.
+**Follows from this decision:** principle P6, the Kernel and Intent layers, the threat model's row on supply chain attacks, sections 5 to 8, risks R2 and R14, the gates of EN3 and EN10, and the C4 model. The requirements, principles, layers, sections 3 and 5 to 7, the runway and the C4 model are changed. The joints, the threat model and the risks are not yet.
 
 ## Verification
 

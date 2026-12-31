@@ -154,7 +154,7 @@ This follows [ADR-0016](0016-fail-closed-fail-static-or-fail-loud.md).
 - **Long connections.** Envoy asks when a request starts. A stream that is already open continues, so it needs a longest duration.
 - **A new copy of a service while Platform is down** has no list, and refuses. A copy of the list in each cluster would solve it.
 
-**Follows from this decision:** the Telemetry, Control and Edge layers, sections 5 to 8, the flow matrix, risks R1 and R7, a new risk for false suspensions, the runway (after EN8, EN9 and the governance of ADR-0031), and the C4 model. None of these has been changed yet.
+**Follows from this decision:** the Telemetry, Control and Edge layers, sections 5 to 8, the flow matrix, risks R1 and R7, a new risk for false suspensions, the runway (after EN8, EN9 and the governance of ADR-0031), and the C4 model. The requirements, principles, layers, sections 3 and 5 to 7, the runway and the C4 model are changed. The joints, the threat model and the risks are not yet.
 
 ## Verification
 

@@ -49,6 +49,7 @@ Part of the [arc42 documentation](README.md).
 | Container | In Kubernetes, a packaged program. In C4 diagrams, any program that runs on its own |
 | Correlation | Joining several events into one story. [Explained](08-concepts-explained.md#telemetry-and-recovery) |
 | Dashboard | A page of graphs and lists about the state of a system. It helps only the person who looks at it. [Explained](08-concepts-explained.md#the-road-from-an-event-to-a-person) |
+| Decoy | Something that looks real and opens nothing, so that each touch is an alarm |
 | Default deny | Everything is refused unless it is listed |
 | Defence in depth | Several independent controls, so that the failure of one is not the failure of all. [Explained](08-concepts-explained.md#defence-in-depth) |
 | Drift | A difference between what should be configured and what is |
@@ -76,12 +77,14 @@ Part of the [arc42 documentation](README.md).
 | Least privilege | Giving only the rights that a task needs |
 | Log, metric, trace | A sentence about one event, a number over time, and the path of one request through several programs |
 | LSM | Linux Security Modules: the kernel's hooks for refusing an action |
+| Management entrance | The Envoy in front of all management interfaces. It asks for a person and a listed device |
 | Mandatory access control (MAC) | Fixed limits on what each program may touch, which the program cannot change, even as root. [Explained](08-concepts-explained.md#mandatory-access-control) |
 | Metadata address | An internal address in many clouds where a machine can ask for its own credentials |
 | Mutual TLS (mTLS) | An encrypted connection in which both sides prove their identity. [Explained](08-concepts-explained.md#tls-and-mutual-tls) |
 | Open core | A product whose basis is open source, while some functions are sold under another licence |
 | OpenTelemetry, OTLP | An open standard for telemetry, and its protocol for sending it |
 | OSI-approved licence | A licence that the Open Source Initiative recognises as open source |
+| Out-of-band road, island | A separate way to the consoles, for the day when the normal one is down |
 | Passkey | A sign-in method that works only for the real site and never sends a secret. [Explained](08-concepts-explained.md#authentication-and-authorisation) |
 | Pipeline, runner | The automatic steps that test and build a change, and the machine that performs them |
 | Planted marker | A harmless file or record with a unique text. Reading it proves that an attacker got that far |
@@ -89,6 +92,7 @@ Part of the [arc42 documentation](README.md).
 | Push message | A message that appears on a phone without the person asking for it |
 | Proxy | A program that stands between two others and passes, checks or refuses what they send |
 | Pull request | A proposed change that others can read, test and approve before it counts. GitLab calls it a merge request |
+| Realm | A closed group of accounts in Keycloak, with its own way of signing in. No service accepts two |
 | Registry | The store for images and policy bundles |
 | Root of trust | The part that all others believe, and that must therefore be protected most |
 | Seal | The state in which OpenBao starts: it cannot read its own data until it gets a key |
@@ -99,6 +103,7 @@ Part of the [arc42 documentation](README.md).
 | Source of truth | The one place that is right when two places disagree |
 | SPIFFE, SPIRE | SPIFFE is a standard for workload identity. SPIRE is a program that issues such identities. [Explained](08-concepts-explained.md#workload-identity) |
 | Supply chain | Every step from source code to running program. [Explained](08-concepts-explained.md#immutable-hosts-and-signed-software) |
+| Suspension | An identity is refused everywhere until it is proven anew. Nothing is deleted |
 | SVID | The short-lived identity document that SPIRE issues to a workload |
 | Token | A signed note that says who a user is and until when it is valid |
 | TPM | A chip, real or virtual, that keeps keys and can prove the state of a machine |

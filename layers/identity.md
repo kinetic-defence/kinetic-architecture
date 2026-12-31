@@ -25,7 +25,7 @@ Give each workload a short-lived, provable identity, so that no static key or ad
 
 | | Project | Purpose here | Licence | Choice |
 | :-: | :-- | :-- | :-- | :-- |
-| <a href="https://spiffe.io/"><img src="../assets/logos/spire.svg" alt="SPIRE logo" height="32"></a> | [SPIRE](https://spiffe.io/) | Proves which workload is running and issues it a short-lived SPIFFE identity. One root server, and one server in each cluster ([ADR-0014](../adr/0014-one-spiffe-trust-domain-per-environment.md)) | Apache-2.0 | Initial |
+| <a href="https://spiffe.io/"><img src="../assets/logos/spire.svg" alt="SPIRE logo" height="32"></a> | [SPIRE](https://spiffe.io/) | Proves which workload is running and issues it a short-lived SPIFFE identity. One root server, and one server in each cluster ([ADR-0014](../adr/0014-one-spiffe-trust-domain-per-environment.md)). A separate server for administrators' computers, which have a trust domain of their own ([ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)) | Apache-2.0 | Initial |
 | <a href="https://openbao.org/"><img src="../assets/logos/openbao.svg" alt="OpenBao logo" height="32"></a> | [OpenBao](https://openbao.org/) | Holds the secrets that a workload identity cannot replace, gives runners short-lived credentials, and signs images without showing the key | MPL-2.0 | Added |
 
 The [project list](README.md) explains the columns and why some logos are missing.
@@ -52,17 +52,20 @@ None is implemented or tested yet.
 | :-- | :-- |
 | SPIRE root server is down | Each cluster server continues until its own certificate expires, at most 24 hours |
 | SPIRE cluster server is down | Issued identities work until they expire, at most 4 hours. Repair must be faster |
+| SPIRE device server is down | Computers of administrators work until their identity expires. Then only the out-of-band road is left |
 | SPIRE agent is down | Envoy keeps its current certificates until they expire |
 | OpenBao is sealed or down | Running services keep what they hold. New starts may fail. Each restart seals it, and by default people must unseal it |
 
 ## Limits
 
-- SPIRE proves what a workload is, not that it is uncompromised.
+- SPIRE proves what a workload is, not that it is uncompromised. The same holds for a device.
+- People and AI agents are not in this layer. [Edge](edge.md) proves them, and [Intent](intent.md#ownership) says who exists ([ADR-0033](../adr/0033-separate-identity-management-from-access-management.md)).
 - SPIRE Controller Manager, which applies registrations, is labelled pre-production by its own project.
 - The SPIRE server and OpenBao are roots of trust. Losing either affects every layer.
 
 ## Open questions
 
+- Can a normal browser show the identity that SPIRE gives to a computer? If not, a certificate in the TPM takes its place (ADR-0032).
 - Are 4 and 24 hours the right lifetimes? They are starting points, and need a measurement.
 - Where does the key live that lets OpenBao start without people? See [how the parts connect](../arc42/08-integration.md#5-a-restart-locks-openbao).
 - Which virtual machine platforms offer a TPM for `tpm_devid`?

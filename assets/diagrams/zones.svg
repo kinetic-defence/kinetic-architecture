@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
   <title id="t">The five zones and the main flows between them</title>
-  <desc id="d">The internet reaches only the Edge zone. Edge passes requests to the Application zone. The Application, Edge and Deployment zones fetch what they need from the Platform zone. Only the Deployment zone changes devices and clouds. All zones send logs to the Telemetry zone.</desc>
+  <desc id="d">The internet reaches only the Edge zone. Edge passes requests to the Application zone. The Application, Edge and Deployment zones fetch what they need from the Platform zone. Only the Deployment zone changes devices and clouds. All zones send logs to the Telemetry zone. An out-of-band island stands outside the zones, has its own line, opens consoles only, and sends alerts to Telemetry.</desc>
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
   <rect x="1" y="1" width="998" height="718" rx="10" fill="#F6F8FA" stroke="#CBD5E1" stroke-width="2"/>
   <text x="28" y="40" font-size="22" fill="#162436" font-weight="700">Five zones, and the main flows between them</text>
@@ -21,6 +21,7 @@
   <text x="276" y="182" font-size="13.5" fill="#475569">Edge gateway</text>
   <text x="276" y="202" font-size="13.5" fill="#475569">Private access</text>
   <text x="276" y="222" font-size="13.5" fill="#475569">Outbound proxy</text>
+  <text x="276" y="242" font-size="13.5" fill="#475569">Management entrance</text>
   <rect x="620" y="110" width="230" height="190" rx="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2"/>
   <text x="636" y="138" font-size="17" fill="#162436" font-weight="700">Application</text>
   <text x="636" y="158" font-size="13" fill="#0F766E" font-weight="600">Most software</text>
@@ -31,21 +32,34 @@
   <rect x="260" y="370" width="230" height="190" rx="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2"/>
   <text x="276" y="398" font-size="17" fill="#162436" font-weight="700">Platform</text>
   <text x="276" y="418" font-size="13" fill="#0F766E" font-weight="600">Controls the others</text>
-  <text x="276" y="442" font-size="13.5" fill="#475569">Keycloak, SPIRE root, OpenBao</text>
-  <text x="276" y="462" font-size="13.5" fill="#475569">Nautobot, Forgejo, registry</text>
-  <text x="276" y="482" font-size="13.5" fill="#475569">Network access control</text>
-  <text x="276" y="502" font-size="13.5" fill="#475569">Intent exporter</text>
+  <text x="276" y="442" font-size="13.5" fill="#475569">Two Keycloaks, directory</text>
+  <text x="276" y="462" font-size="13.5" fill="#475569">SPIRE root, OpenBao, midPoint</text>
+  <text x="276" y="482" font-size="13.5" fill="#475569">Nautobot, Forgejo, registry</text>
+  <text x="276" y="502" font-size="13.5" fill="#475569">Intent exporter, network access</text>
+  <text x="276" y="522" font-size="13.5" fill="#475569">Suspension controller</text>
   <rect x="570" y="370" width="200" height="190" rx="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2"/>
   <text x="586" y="398" font-size="17" fill="#162436" font-weight="700">Deployment</text>
   <text x="586" y="418" font-size="13" fill="#0F766E" font-weight="600">May change devices</text>
   <text x="586" y="442" font-size="13.5" fill="#475569">Test runners</text>
-  <text x="586" y="462" font-size="13.5" fill="#475569">Deploy runners</text>
+  <text x="586" y="462" font-size="13.5" fill="#475569">Release and deploy runners</text>
   <text x="586" y="482" font-size="13.5" fill="#475569">(on separate hosts)</text>
   <rect x="28" y="620" width="944" height="72" rx="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2"/>
   <text x="44" y="648" font-size="17" fill="#162436" font-weight="700">Telemetry</text>
   <text x="44" y="668" font-size="13" fill="#0F766E" font-weight="600">Receives from every zone</text>
   <text x="330" y="652" font-size="14" fill="#475569">Zeek, VictoriaMetrics, VictoriaLogs, vmalert, Alertmanager,</text>
   <text x="330" y="672" font-size="14" fill="#475569">Perses, ntfy, Wazuh, Mattermost, backups</text>
+  <rect x="28" y="370" width="130" height="150" rx="10" fill="#0F766E" stroke="#0F766E" stroke-width="1.5"/>
+  <text x="93" y="396" font-size="14.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">Out-of-band</text>
+  <text x="93" y="414" font-size="14.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">island</text>
+  <text x="93" y="440" font-size="13" fill="#FFFFFF" text-anchor="middle">Outside the zones.</text>
+  <text x="93" y="458" font-size="13" fill="#FFFFFF" text-anchor="middle">Repairs through</text>
+  <text x="93" y="476" font-size="13" fill="#FFFFFF" text-anchor="middle">consoles only.</text>
+  <text x="93" y="500" font-size="13" fill="#FFFFFF" text-anchor="middle">Guacamole</text>
+  <path d="M93 270V366" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <text x="88" y="312" font-size="13" fill="#475569" text-anchor="end">own</text>
+  <text x="88" y="330" font-size="13" fill="#475569" text-anchor="end">line</text>
+  <path d="M93 520V616" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <text x="88" y="574" font-size="13" fill="#475569" text-anchor="end">alerts</text>
   <path d="M158 195H256" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
   <text x="207" y="186" font-size="12.5" fill="#475569" text-anchor="middle">HTTPS</text>
   <path d="M158 235H256" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>

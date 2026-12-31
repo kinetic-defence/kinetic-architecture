@@ -16,6 +16,7 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
         engineer = person "Engineer" "Proposes changes to policy, network intent and code."
         approver = person "Approver" "Reviews and approves changes. Not the person who proposed them."
         analyst = person "Security analyst" "Receives alerts and leads the response."
+        repairer = person "Named repairer" "One of two to five people who may use the out-of-band road."
 
         workloads = softwareSystem "Protected workloads" "The applications and data that KINETIC protects." {
             tags "External"
@@ -29,6 +30,15 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
         destinations = softwareSystem "External services" "Named destinations that workloads may reach." {
             tags "External"
         }
+        orgSignIn = softwareSystem "Sign-in service of the organisation" "Holds the everyday accounts of people." {
+            tags "External"
+        }
+        people = softwareSystem "List of people" "The organisation's own record of who works there." {
+            tags "External"
+        }
+        workstation = softwareSystem "Administrator workstation" "A Linux computer with an identity in its TPM. Runs a SPIRE agent and Tetragon." {
+            tags "External"
+        }
 
         kinetic = softwareSystem "KINETIC" "Verifies, limits, watches and governs access to the protected workloads." {
             !adrs adr
@@ -38,15 +48,21 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
             }
             group "1. Edge" {
                 gateway = container "Edge gateway" "Terminates TLS, filters requests and limits rates." "Envoy, Coraza"
-                idp = container "Identity provider" "Signs users in with phishing-resistant methods." "Keycloak"
-                access = container "Private access" "The only path to management interfaces." "NetBird"
+                idp = container "Everyday identity provider" "Signs people in to applications and to the private network. Opens no management interface." "Keycloak"
+                manage = container "Management entrance" "Lets a person through to a management interface only together with a listed device." "Envoy"
+                idpAdmin = container "Privileged identity provider" "Signs administrators in with hardware keys. Shares nothing with the everyday one." "Keycloak, second installation"
+                directory = container "Privileged directory" "Holds the separate accounts of administrators." "LDAP, product not chosen"
+                access = container "Private access" "The only daily path towards management interfaces." "NetBird"
                 egress = container "Outbound proxy" "Lets each workload reach its own named destinations only." "Envoy"
                 nac = container "Network access control" "Admits wired and wireless clients." "FreeRADIUS"
+                islandDoor = container "Out-of-band tunnel" "Lets listed computers in, and is invisible to others. Depends on no other part." "WireGuard"
+                islandConsole = container "Out-of-band consoles" "Opens and records consoles when the normal road is down. Stores no password of a console." "Apache Guacamole"
             }
             group "2. Identity" {
                 spireRoot = container "SPIRE root server" "Holds the root of trust and certifies one server per cluster." "SPIRE"
                 spireServer = container "SPIRE cluster server" "Issues short-lived identities in its own cluster." "SPIRE, Controller Manager"
                 spireAgent = container "SPIRE agent" "Proves node and workload, and delivers identities locally." "SPIRE"
+                spireDevices = container "SPIRE device server" "Issues identities to listed workstations, in a trust domain that no workload accepts." "SPIRE"
                 secrets = container "Secrets store" "Holds secrets that an identity cannot replace, and signs images." "OpenBao"
             }
             group "3. Control" {
@@ -57,8 +73,8 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
                     authz = component "Decision request" "Asks the policy engine, and refuses if it does not answer." "Envoy ext_authz filter"
                     router = component "Router" "Passes the request to the application on the same host." "Envoy router"
                 }
-                mesh = container "Service mesh" "Checks calls inside a cluster, once on every node." "Cilium, Envoy"
-                opa = container "Policy engine" "Decides requests that depend on users or data." "Open Policy Agent"
+                mesh = container "Service mesh" "The fallback: lets only listed callers connect inside a cluster. The called service checks the proof." "Cilium, Envoy"
+                opa = container "Policy engine" "Decides requests that depend on users or data, and refuses suspended identities." "Open Policy Agent"
             }
             group "4. Network" {
                 cilium = container "Cluster network" "Default deny at L3/L4, and encryption between nodes." "Cilium, eBPF"
@@ -66,7 +82,8 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
                 inspection = container "Attack detection" "Compares chosen traffic at the zone borders with known attack patterns." "Suricata, on the firewall"
             }
             group "5. Kernel" {
-                scanners = container "Build checks" "Find secrets and vulnerabilities, and request signatures." "Gitleaks, Trivy, cosign"
+                scanners = container "Build checks" "Find secrets and vulnerabilities in a proposed change." "Gitleaks, Trivy"
+                signer = container "Release signing" "Asks for a signature, and records contents and origin of a release." "cosign, Trivy"
                 admission = container "Admission control" "Refuses unsigned images and unsafe settings." "Kyverno"
                 tetragon = container "Runtime enforcement" "Watches and blocks processes, files and connections." "Tetragon, eBPF"
                 hosts = container "Host image" "Immutable operating system of virtual machines and cluster nodes. Replaced, not changed. Limits every program." "Kairos, SELinux or AppArmor"
@@ -87,9 +104,13 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
                 push = container "Alert push" "Shows alerts on the phones of people." "ntfy, own server"
                 chat = container "Team messages" "Brings correlated alerts and approvals to people." "Mattermost"
                 backup = container "Backup store" "Accepts new copies, and lets no sender delete old ones." "restic, append-only"
+                suspender = container "Suspension controller" "Reads alerts, and signs the list of suspended identities. Can only take trust away." "Rust, not written yet" {
+                    tags "OwnCode"
+                }
+                decoys = container "Decoys" "Look real and open nothing, so each touch is an alarm. False services only if a trial shows that they help." "Own false credentials, OpenCanary, Cowrie"
             }
             group "7. Intent" {
-                nautobot = container "Network source of truth" "Owns sites, devices, prefixes and L4 firewall intent, and reports drift." "Nautobot, Firewall Models, Golden Config" {
+                nautobot = container "Network source of truth" "Owns sites, devices with their owners, prefixes and L4 firewall intent, and reports drift." "Nautobot, Firewall Models, Golden Config" {
                     tags "SourceOfTruth"
                 }
                 exporter = container "Intent exporter" "Turns saved network intent into a reviewable, fixed version." "Rust, not written yet" {
@@ -104,12 +125,16 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
                         tags "OwnCode"
                     }
                 }
+                midpoint = container "Identity governance" "Owns the identities of people and AI agents, their roles, owners and end dates." "midPoint" {
+                    tags "SourceOfTruth"
+                }
                 git = container "Policy source of truth" "Owns all policy and code that Nautobot does not, and records approvals." "Forgejo" {
                     tags "SourceOfTruth"
                 }
                 registry = container "Artefact registry" "Holds signed images and policy bundles." "Forgejo packages"
-                pipeline = container "Build and test runners" "Check proposed changes and build artefacts. Cannot deploy." "Forgejo Runner"
-                deployer = container "Deploy runners" "Apply approved versions to devices and clouds. Run no unreviewed code." "Forgejo Runner"
+                pipeline = container "Test runners" "Check proposed changes. Hold no secret, and cannot sign or deploy." "Forgejo Runner"
+                releaser = container "Release runners" "Build approved versions and have them signed. Cannot deploy." "Forgejo Runner"
+                deployer = container "Deploy runners" "Apply approved versions, each to one target. Cannot build or sign." "Forgejo Runner"
                 batfish = container "Network validation" "Checks reachability and shadowed rules before deployment." "Batfish"
                 ansible = container "Host and device deployment" "Applies configuration to devices, and to hosts without Kairos." "Ansible"
                 tofu = container "Cloud deployment" "Applies cloud networks, security groups and virtual machines." "OpenTofu"
@@ -121,6 +146,8 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
 
             // Request path
             gateway -> idp "Passes sign-ins to" "OIDC"
+            gateway -> opa "Asks whether an identity is suspended" "gRPC, ext_authz"
+            opa -> suspender "Fetches the signed list of suspended identities from" "HTTPS"
             gateway -> proxy.listener "Forwards accepted requests to" "HTTPS, mTLS"
             proxy.listener -> proxy.jwt "Then" "In process"
             proxy.jwt -> proxy.rbac "Then" "In process"
@@ -134,6 +161,8 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
             proxy.jwt -> idp "Gets the keys that check user tokens from" "HTTPS"
             sender -> spireAgent "Gets certificates from" "SDS, Unix socket"
             workloads -> secrets "Read their own secrets from" "HTTPS"
+            workloads -> spireAgent "Get tokens for a call, and the keys that check one, from" "Workload API, Unix socket"
+            workloads -> opa "Ask about users, data and suspensions" "HTTP, local"
             spireAgent -> spireServer "Attests to and gets identities from" "gRPC"
             spireServer -> spireRoot "Gets its signing certificate from" "gRPC"
             tetragon -> workloads "Watches and blocks processes in" "eBPF"
@@ -149,9 +178,36 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
             firewall -> egress "Gets updates and attack patterns through" "HTTPS"
 
             // Policy path
-            access -> nautobot "Gives administrators access to" "WireGuard"
-            access -> git "Gives administrators access to" "WireGuard"
-            access -> idp "Verifies administrators with" "OIDC"
+            access -> idp "Verifies who joins with" "OIDC"
+            access -> manage "Carries administrators to" "WireGuard"
+            manage -> spireAgent "Gets certificates from" "SDS, Unix socket"
+            manage -> opa "Asks about person, device and suspension" "gRPC, ext_authz"
+            manage -> idpAdmin "Passes sign-ins to, and gets keys that check tokens from" "OIDC"
+            manage -> nautobot "Lets administrators through to" "HTTPS, mTLS"
+            manage -> git "Lets engineers and approvers through to" "HTTPS, mTLS"
+            manage -> midpoint "Lets administrators through to" "HTTPS, mTLS"
+            manage -> secrets "Lets administrators through to" "HTTPS, mTLS"
+            manage -> dashboards "Lets analysts through to" "HTTPS, mTLS"
+            idpAdmin -> directory "Checks administrators against" "LDAPS"
+            idp -> idpAdmin "Signs its own administrators in with" "OIDC"
+
+            // Identity governance
+            idp -> egress "Reaches the sign-in service of the organisation through" "HTTPS"
+            midpoint -> egress "Reads people, and changes everyday accounts, through" "HTTPS"
+            midpoint -> directory "Prepares and closes, but cannot open, accounts in" "LDAPS"
+            midpoint -> idp "Manages the clients of AI agents in" "HTTPS"
+            suspender -> midpoint "Reads who belongs to whom from" "HTTPS, read only"
+            suspender -> metrics "Reads the state of alerts from" "HTTPS, read only"
+            suspender -> git "Reads approved reauthorisations from" "HTTPS, read only"
+
+            // Out-of-band road. Depends on nothing above.
+            islandDoor -> islandConsole "Lets listed computers through to" "HTTPS"
+            islandConsole -> firewall "Opens the console of" "Serial or management port"
+            islandConsole -> hosts "Opens the console of" "Serial or management port"
+            islandConsole -> devices "Opens the console of" "Serial or management port"
+            islandDoor -> entrance "Reports every connection to" "OTLP, mTLS"
+            islandConsole -> entrance "Reports every sign-in and copies recordings to" "OTLP, mTLS"
+
             nautobot -> exporter.fetch "Notifies, when intent changes" "Webhook, HTTPS"
             exporter.fetch -> nautobot "Reads intent from" "REST or GraphQL"
             exporter.fetch -> exporter.lint "Passes intent to" "In process"
@@ -160,14 +216,17 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
             git -> pipeline "Hands proposed changes to" "HTTPS, polled by the runner"
             pipeline -> scanners "Runs" "CLI"
             pipeline -> batfish "Tests rendered configuration with" "API"
-            pipeline -> registry "Stores signed artefacts in" "OCI, HTTPS"
-            scanners -> secrets "Asks for signatures from" "HTTPS"
+            git -> releaser "Hands approved versions to" "HTTPS, polled by the runner"
+            releaser -> signer "Runs" "CLI"
+            signer -> secrets "Asks for signatures from" "HTTPS"
+            releaser -> registry "Stores signed artefacts in" "OCI, HTTPS"
             git -> deployer "Hands approved versions to" "HTTPS, polled by the runner"
+            deployer -> registry "Fetches and verifies signed versions from" "OCI, HTTPS"
             deployer -> secrets "Gets short-lived credentials from" "HTTPS"
             deployer -> ansible "Runs" "CLI"
             deployer -> tofu "Runs" "CLI"
             nautobot -> secrets "Reads device credentials at run time from" "HTTPS"
-            pipeline -> hosts "Builds" "OCI image"
+            releaser -> hosts "Builds" "OCI image"
             tofu -> hosts "Creates virtual machines from" "Cloud or hypervisor API"
             ansible -> devices "Configures" "SSH, NETCONF"
             ansible -> firewall "Configures, and compares daily" "HTTPS"
@@ -192,6 +251,7 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
 
             // Tests of the design. Never in production, so not in the reference environment.
             gitops -> tester "Schedules" "Kubernetes API"
+            gitops -> decoys "Places, and builds again after each use," "Kubernetes API"
             tofu -> attacker "Creates and destroys the host of" "Cloud or hypervisor API"
             tester -> workloads "Attacks a test copy of" "Various"
             attacker -> workloads "Attacks an invented copy of" "Various"
@@ -204,6 +264,10 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
             gateway -> collector "Writes WAF events for" "JSON, local file"
             egress -> collector "Writes refused destinations for" "JSON, local file"
             idp -> collector "Writes sign-in events for" "JSON, local file"
+            idpAdmin -> collector "Writes sign-in events for" "JSON, local file"
+            manage -> collector "Writes refused administrators for" "JSON, local file"
+            suspender -> collector "Writes suspensions for" "JSON, local file"
+            decoys -> collector "Write each touch for" "JSON, local file"
             proxy -> collector "Writes refused calls for" "JSON, local file"
             nac -> collector "Writes admission decisions for" "Local file"
             opa -> collector "Writes decisions for" "JSON, local file"
@@ -235,9 +299,19 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
         }
 
         user -> kinetic.gateway "Uses applications through" "HTTPS"
-        engineer -> kinetic.access "Connects through" "WireGuard"
+        engineer -> workstation "Works at" "Hardware key"
+        workstation -> kinetic.access "Connects through" "WireGuard"
+        workstation -> kinetic.manage "Shows its certificate and the person's sign-in to" "HTTPS, mTLS"
+        workstation -> kinetic.spireDevices "Proves itself, and gets its identity from" "gRPC, TPM"
+        workstation -> kinetic.entrance "Sends events to, through private access" "OTLP, mTLS"
+        approver -> kinetic.directory "Switches on privileged accounts in" "LDAPS"
+        kinetic.egress -> orgSignIn "Forwards sign-ins and changes of accounts to" "HTTPS"
+        kinetic.egress -> people "Forwards questions to" "HTTPS"
+        repairer -> kinetic.islandDoor "Connects through" "WireGuard, own line"
+        repairer -> kinetic.islandConsole "Repairs through" "Password and one-time code"
+        kinetic.islandConsole -> analyst "Warns by itself, on every touch" "Mobile network"
         engineer -> kinetic.nautobot "Changes network intent in" "HTTPS"
-        engineer -> kinetic.git "Changes policy in" "Git, HTTPS"
+        engineer -> kinetic.git "Proposes changes in" "Git, HTTPS"
         approver -> kinetic.git "Approves changes in" "HTTPS"
         kinetic.push -> analyst "Notifies" "HTTPS"
         kinetic.chat -> analyst "Notifies" "HTTPS"
@@ -246,71 +320,94 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
         kinetic.zeek -> devices "Receives mirrored traffic from" "Port mirror"
 
         reference = deploymentEnvironment "Reference" {
+            // Each zone asks its own copy of OPA, so its connections are kept in groups.
+            all = deploymentGroup "All"
+            atEdge = deploymentGroup "Edge decisions"
+            atApp = deploymentGroup "Application decisions"
+            list = deploymentGroup "Suspension list"
             edgeZone = deploymentNode "Edge zone" "The only zone that the internet can reach." "Small cluster on Kairos nodes" "" 2 {
-                containerInstance kinetic.gateway
-                containerInstance kinetic.egress
-                containerInstance kinetic.access
+                containerInstance kinetic.gateway "reference.all,reference.atEdge"
+                containerInstance kinetic.egress "reference.all"
+                containerInstance kinetic.manage "reference.all,reference.atEdge"
+                containerInstance kinetic.opa "reference.atEdge,reference.list"
+                containerInstance kinetic.access "reference.all"
             }
             borders = deploymentNode "Zone borders" "All traffic between zones passes here. One machine takes over from the other." "A pair of OPNsense machines" "" 2 {
-                containerInstance kinetic.firewall
-                containerInstance kinetic.inspection
+                containerInstance kinetic.firewall "reference.all"
+                containerInstance kinetic.inspection "reference.all"
             }
             appZone = deploymentNode "Application zone" "Where the protected applications run." "Workload cluster on Kairos nodes" "" 3 {
                 deploymentNode "Every node" "Agents that enforce and observe." "Kubernetes DaemonSets" {
-                    containerInstance kinetic.cilium
-                    containerInstance kinetic.mesh
-                    containerInstance kinetic.tetragon
-                    containerInstance kinetic.spireAgent
-                    containerInstance kinetic.hubble
-                    containerInstance kinetic.collector
-                    containerInstance kinetic.sender
+                    containerInstance kinetic.cilium "reference.all"
+                    containerInstance kinetic.mesh "reference.all"
+                    containerInstance kinetic.tetragon "reference.all"
+                    containerInstance kinetic.spireAgent "reference.all"
+                    containerInstance kinetic.hubble "reference.all"
+                    containerInstance kinetic.collector "reference.all,reference.atApp"
+                    containerInstance kinetic.sender "reference.all"
                 }
                 deploymentNode "Cluster services" "The same base, with these agents, also runs in the edge and platform clusters." "Kubernetes Deployments" {
-                    containerInstance kinetic.admission
-                    containerInstance kinetic.gitops
-                    containerInstance kinetic.spireServer
+                    containerInstance kinetic.admission "reference.all"
+                    containerInstance kinetic.gitops "reference.all,reference.atApp"
+                    containerInstance kinetic.spireServer "reference.all"
                 }
                 deploymentNode "Application pod" "One application, with its own proxy where it needs one." "Kubernetes Pod" {
-                    softwareSystemInstance workloads
-                    containerInstance kinetic.proxy
-                    containerInstance kinetic.opa
+                    softwareSystemInstance workloads "reference.all,reference.atApp"
+                    containerInstance kinetic.proxy "reference.all,reference.atApp"
+                    containerInstance kinetic.opa "reference.atApp,reference.list"
                 }
             }
             platformZone = deploymentNode "Platform zone" "Roots of trust and sources of truth." "Platform cluster on Kairos nodes" "" 3 {
-                containerInstance kinetic.idp
-                containerInstance kinetic.nac
-                containerInstance kinetic.spireRoot
-                containerInstance kinetic.secrets
-                containerInstance kinetic.nautobot
-                containerInstance kinetic.exporter
-                containerInstance kinetic.git
-                containerInstance kinetic.registry
+                containerInstance kinetic.idp "reference.all"
+                containerInstance kinetic.idpAdmin "reference.all"
+                containerInstance kinetic.directory "reference.all"
+                containerInstance kinetic.nac "reference.all"
+                containerInstance kinetic.spireRoot "reference.all"
+                containerInstance kinetic.spireDevices "reference.all"
+                containerInstance kinetic.secrets "reference.all"
+                containerInstance kinetic.nautobot "reference.all"
+                containerInstance kinetic.midpoint "reference.all"
+                containerInstance kinetic.suspender "reference.all,reference.list"
+                containerInstance kinetic.exporter "reference.all"
+                containerInstance kinetic.git "reference.all"
+                containerInstance kinetic.registry "reference.all"
             }
             deployZone = deploymentNode "Deployment zone" "The only zone that may change devices and clouds." "Kairos virtual machines" {
                 deploymentNode "Test hosts" "Replaced after each job." "Kairos virtual machines" {
-                    containerInstance kinetic.pipeline
-                    containerInstance kinetic.scanners
-                    containerInstance kinetic.batfish
+                    containerInstance kinetic.pipeline "reference.all"
+                    containerInstance kinetic.scanners "reference.all"
+                    containerInstance kinetic.batfish "reference.all"
                 }
-                deploymentNode "Deploy hosts" "Run approved versions only." "Kairos virtual machines" {
-                    containerInstance kinetic.deployer
-                    containerInstance kinetic.ansible
-                    containerInstance kinetic.tofu
+                deploymentNode "Release hosts" "Build and sign approved versions. Replaced after each job." "Kairos virtual machines" {
+                    containerInstance kinetic.releaser "reference.all"
+                    containerInstance kinetic.signer "reference.all"
+                }
+                deploymentNode "Deploy hosts" "One target for each job. Replaced after each job." "Kairos virtual machines" {
+                    containerInstance kinetic.deployer "reference.all"
+                    containerInstance kinetic.ansible "reference.all"
+                    containerInstance kinetic.tofu "reference.all"
                 }
             }
             telemetryZone = deploymentNode "Telemetry zone" "Receives. Opens connections only to deliver alerts." "Kairos virtual machines" {
-                containerInstance kinetic.zeek
-                containerInstance kinetic.entrance
-                containerInstance kinetic.intake
-                containerInstance kinetic.metrics
-                containerInstance kinetic.logs
-                containerInstance kinetic.rules
-                containerInstance kinetic.router
-                containerInstance kinetic.dashboards
-                containerInstance kinetic.siem
-                containerInstance kinetic.push
-                containerInstance kinetic.chat
-                containerInstance kinetic.backup
+                containerInstance kinetic.zeek "reference.all"
+                containerInstance kinetic.entrance "reference.all"
+                containerInstance kinetic.intake "reference.all"
+                containerInstance kinetic.metrics "reference.all"
+                containerInstance kinetic.logs "reference.all"
+                containerInstance kinetic.rules "reference.all"
+                containerInstance kinetic.router "reference.all"
+                containerInstance kinetic.dashboards "reference.all"
+                containerInstance kinetic.siem "reference.all"
+                containerInstance kinetic.push "reference.all"
+                containerInstance kinetic.chat "reference.all"
+                containerInstance kinetic.backup "reference.all"
+            }
+            adminDesk = deploymentNode "Desk of an administrator" "Outside the zones. Installed again from a signed image at any time." "Linux computer with a TPM" {
+                softwareSystemInstance workstation "reference.all"
+            }
+            island = deploymentNode "Out-of-band island" "Outside the zones: own line, firewall, clock and accounts." "One small machine" {
+                containerInstance kinetic.islandDoor "reference.all"
+                containerInstance kinetic.islandConsole "reference.all"
             }
         }
     }
@@ -325,12 +422,30 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
             autoLayout lr
         }
         container kinetic "EdgeLayer" "The parts of the Edge layer and what they touch." {
-            include user engineer kinetic.gateway kinetic.idp kinetic.access kinetic.egress kinetic.nac kinetic.proxy destinations devices kinetic.nautobot kinetic.git
+            include user workstation kinetic.gateway kinetic.idp kinetic.access kinetic.manage kinetic.egress kinetic.nac kinetic.proxy destinations devices orgSignIn
             exclude "kinetic.proxy -> kinetic.idp"
             autoLayout lr
         }
+        container kinetic "PrivilegedAccess" "How an administrator reaches a management interface." {
+            include engineer approver workstation kinetic.access kinetic.manage kinetic.opa kinetic.idpAdmin kinetic.directory kinetic.spireDevices kinetic.nautobot kinetic.git kinetic.secrets kinetic.midpoint kinetic.dashboards
+            exclude "engineer -> kinetic.git"
+            exclude "engineer -> kinetic.nautobot"
+            exclude "approver -> kinetic.git"
+            exclude "kinetic.nautobot -> kinetic.secrets"
+            autoLayout lr
+        }
+        container kinetic "OutOfBand" "The road that works when everything else is down." {
+            include repairer analyst kinetic.islandDoor kinetic.islandConsole kinetic.firewall kinetic.hosts devices kinetic.entrance
+            exclude "kinetic.firewall -> kinetic.entrance"
+            autoLayout lr
+        }
+        container kinetic "Governance" "Who says that a person or an AI agent exists, and who says that it is trusted now." {
+            include approver people orgSignIn kinetic.egress kinetic.midpoint kinetic.directory kinetic.idp kinetic.idpAdmin kinetic.suspender kinetic.opa kinetic.metrics kinetic.git
+            exclude "approver -> kinetic.git"
+            autoLayout lr
+        }
         container kinetic "IdentityLayer" "How identities and secrets are issued." {
-            include kinetic.gateway kinetic.proxy kinetic.egress kinetic.spireAgent kinetic.spireServer kinetic.spireRoot kinetic.secrets kinetic.deployer kinetic.scanners kinetic.nautobot kinetic.gitops kinetic.sender workloads
+            include kinetic.gateway kinetic.proxy kinetic.egress kinetic.spireAgent kinetic.spireServer kinetic.spireRoot kinetic.spireDevices workstation kinetic.secrets kinetic.deployer kinetic.signer kinetic.nautobot kinetic.gitops kinetic.sender workloads
             exclude "kinetic.proxy -> workloads"
             exclude "workloads -> kinetic.proxy"
             exclude "kinetic.gitops -> kinetic.sender"
@@ -342,7 +457,8 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
             autoLayout lr
         }
         container kinetic "ControlLayer" "How one service decides about a request." {
-            include kinetic.gateway kinetic.proxy kinetic.mesh kinetic.opa kinetic.spireAgent workloads kinetic.gitops kinetic.egress kinetic.idp
+            include kinetic.gateway kinetic.proxy kinetic.mesh kinetic.opa kinetic.spireAgent workloads kinetic.gitops kinetic.egress kinetic.idp kinetic.suspender
+            exclude "kinetic.idp -> kinetic.egress"
             autoLayout lr
         }
         container kinetic "NetworkLayer" "What limits connections inside and between zones." {
@@ -350,12 +466,12 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
             autoLayout lr
         }
         container kinetic "KernelLayer" "What is checked before software runs, and while it runs." {
-            include kinetic.pipeline kinetic.scanners kinetic.secrets kinetic.registry kinetic.admission kinetic.tetragon kinetic.hosts workloads kinetic.gitops kinetic.tofu kinetic.seed
+            include kinetic.pipeline kinetic.scanners kinetic.releaser kinetic.signer kinetic.secrets kinetic.registry kinetic.admission kinetic.tetragon kinetic.hosts workloads kinetic.gitops kinetic.tofu kinetic.seed
             exclude "workloads -> kinetic.secrets"
             autoLayout lr
         }
         container kinetic "TelemetryLayer" "How signals reach a person, and copies reach the backup store." {
-            include kinetic.gateway kinetic.idp kinetic.proxy kinetic.tetragon kinetic.cilium kinetic.hubble kinetic.zeek kinetic.firewall kinetic.inspection kinetic.collector kinetic.sender kinetic.entrance kinetic.intake kinetic.metrics kinetic.logs kinetic.rules kinetic.router kinetic.dashboards kinetic.siem kinetic.push kinetic.chat analyst kinetic.backup kinetic.nautobot kinetic.secrets kinetic.git
+            include kinetic.gateway kinetic.idp kinetic.proxy kinetic.tetragon kinetic.cilium kinetic.hubble kinetic.zeek kinetic.firewall kinetic.inspection kinetic.collector kinetic.sender kinetic.entrance kinetic.intake kinetic.metrics kinetic.logs kinetic.rules kinetic.router kinetic.dashboards kinetic.siem kinetic.push kinetic.chat analyst kinetic.backup kinetic.nautobot kinetic.secrets kinetic.git kinetic.suspender kinetic.decoys
             exclude "kinetic.gateway -> kinetic.idp"
             exclude "kinetic.gateway -> kinetic.proxy"
             exclude "kinetic.proxy -> kinetic.idp"
@@ -363,7 +479,7 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
             autoLayout lr
         }
         container kinetic "IntentLayer" "How a change is proposed, approved and applied." {
-            include engineer approver kinetic.nautobot kinetic.exporter kinetic.git kinetic.registry kinetic.pipeline kinetic.deployer kinetic.batfish kinetic.ansible kinetic.tofu kinetic.gitops kinetic.seed kinetic.tester kinetic.attacker workloads kinetic.firewall devices cloud
+            include engineer approver kinetic.nautobot kinetic.exporter kinetic.git kinetic.registry kinetic.pipeline kinetic.releaser kinetic.deployer kinetic.batfish kinetic.ansible kinetic.tofu kinetic.gitops kinetic.seed kinetic.tester kinetic.attacker workloads kinetic.firewall devices cloud
             autoLayout lr
         }
         component kinetic.proxy "ProxyComponents" "The checks inside the service proxy, in order." {
@@ -386,13 +502,40 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
             kinetic.proxy -> workloads "Passes the allowed request"
             autoLayout lr
         }
+        dynamic kinetic "AdminRequest" "An administrator opens a management interface." {
+            properties {
+                "mermaid.sequenceDiagram" "true"
+            }
+            workstation -> kinetic.access "Joins the private network with an everyday sign-in"
+            workstation -> kinetic.manage "Opens Nautobot, and shows the certificate of the device"
+            kinetic.manage -> kinetic.idpAdmin "Passes the privileged sign-in on"
+            kinetic.idpAdmin -> kinetic.directory "Checks the separate account"
+            kinetic.manage -> kinetic.opa "Asks about person, device and suspension"
+            kinetic.manage -> kinetic.nautobot "Passes the allowed request"
+            autoLayout lr
+        }
+        dynamic kinetic "Suspend" "An identity left its role, and is refused at its next request." {
+            properties {
+                "mermaid.sequenceDiagram" "true"
+            }
+            kinetic.rules -> kinetic.metrics "Keeps the alerts of two different sources"
+            kinetic.suspender -> kinetic.metrics "Reads both alerts"
+            kinetic.suspender -> kinetic.midpoint "Reads which other identities belong to it"
+            kinetic.opa -> kinetic.suspender "Fetches the new signed list within seconds"
+            kinetic.gateway -> kinetic.opa "Asks about the next request, and gets a refusal"
+            approver -> kinetic.git "Approves the reauthorisation later"
+            kinetic.suspender -> kinetic.git "Reads the approval, and takes the identity off the list"
+            autoLayout lr
+        }
         dynamic kinetic "InternalCall" "One call between two services in the same cluster." {
             properties {
                 "mermaid.sequenceDiagram" "true"
             }
             kinetic.gitops -> kinetic.mesh "Applied the list of callers and paths earlier"
-            workloads -> kinetic.mesh "The web service asks for the stock level"
-            kinetic.mesh -> workloads "Passes the call to the stock service, if it is listed"
+            workloads -> kinetic.spireAgent "The web service gets a token that is valid for the stock service only"
+            workloads -> kinetic.mesh "It asks for the stock level, and shows the token"
+            kinetic.mesh -> workloads "Lets the call through to the stock service, if the caller is listed"
+            workloads -> kinetic.opa "The stock service checks the token, and asks whether the caller is suspended"
             autoLayout lr
         }
         dynamic kinetic "IdentityIssue" "How a service gets its certificate." {
@@ -448,8 +591,10 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
             kinetic.git -> kinetic.pipeline "Starts the checks"
             kinetic.pipeline -> kinetic.scanners "Looks for secrets and vulnerabilities"
             approver -> kinetic.git "Approves the change"
-            kinetic.scanners -> kinetic.secrets "Requests a signature"
-            kinetic.pipeline -> kinetic.registry "Stores the signed artefact"
+            kinetic.git -> kinetic.releaser "Starts the build of the approved version on a clean machine"
+            kinetic.releaser -> kinetic.signer "Records contents and origin"
+            kinetic.signer -> kinetic.secrets "Requests a signature"
+            kinetic.releaser -> kinetic.registry "Stores the signed artefact"
             autoLayout lr
         }
         dynamic kinetic "SoftwareDeploy" "A new version, from the registry to the running program." {
@@ -483,11 +628,12 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
             exclude "kinetic.collector -> *"
             exclude "kinetic.gateway -> kinetic.collector"
             exclude "kinetic.egress -> kinetic.collector"
+            exclude "kinetic.manage -> kinetic.collector"
             exclude "workloads -> kinetic.proxy"
             autoLayout lr
         }
         deployment kinetic reference "DeploymentManagement" "Reference environment: the zones that govern and watch." {
-            include reference.platformZone reference.deployZone reference.telemetryZone
+            include reference.platformZone reference.deployZone reference.telemetryZone reference.adminDesk reference.island
             exclude "kinetic.exporter -> kinetic.nautobot"
             autoLayout lr
         }

@@ -27,9 +27,14 @@ Expose as little as possible, and verify every user and request that enters.
 | :-: | :-- | :-- | :-- | :-- |
 | <a href="https://www.envoyproxy.io/"><img src="../assets/logos/envoy.svg" alt="Envoy logo" height="32"></a> | [Envoy](https://www.envoyproxy.io/) | **Edge gateway:** terminates TLS and limits request rates. **Outbound proxy:** a separate deployment that lets each workload reach only its named destinations ([ADR-0010](../adr/0010-send-outbound-traffic-through-envoy.md)) | Apache-2.0 | Initial |
 |  | [Coraza](https://coraza.io/) | Web application firewall inside Envoy, with the OWASP Core Rule Set | Apache-2.0 | Initial |
-| <a href="https://www.keycloak.org/"><img src="../assets/logos/keycloak.svg" alt="Keycloak logo" height="32"></a> | [Keycloak](https://www.keycloak.org/) | Signs users in, with passkeys or other phishing-resistant methods | Apache-2.0 | Initial |
-|  | [NetBird](https://netbird.io/) | The only access path to management interfaces, over WireGuard | BSD-3-Clause; AGPL-3.0 for the management, signal and relay services | Added |
+| <a href="https://www.keycloak.org/"><img src="../assets/logos/keycloak.svg" alt="Keycloak logo" height="32"></a> | [Keycloak](https://www.keycloak.org/) | Signs people in, as two separate installations: one for everyday work, and one for administration with hardware keys ([ADR-0030](../adr/0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md)) | Apache-2.0 | Initial |
+|  | [NetBird](https://netbird.io/) | The only daily path towards management interfaces, over WireGuard. It opens none by itself | BSD-3-Clause; AGPL-3.0 for the management, signal and relay services | Added |
 |  | [FreeRADIUS](https://www.freeradius.org/) | Admits wired and wireless clients to the network | GPL-2.0 | Initial |
+|  | [Apache Guacamole](https://guacamole.apache.org/) | **Out-of-band road:** opens consoles when the identity services are down. Stands on an island of its own, behind its own WireGuard tunnel. Not for daily administration ([ADR-0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md)) | Apache-2.0 | Added |
+
+Envoy also stands at the **management entrance**. It lets a person through only together with a listed device ([ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)).
+
+The privileged Keycloak reads its accounts from an **internal directory**. Its product is not chosen. OpenLDAP is the first candidate, and [passed a first test under four rules](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md#what-the-test-showed-on-30-december-2026).
 
 The [project list](README.md) explains the columns and why some logos are missing.
 
@@ -61,12 +66,17 @@ None is implemented yet. EDG-03 was [tried on throwaway machines](../arc42/08-in
 | Failure | Effect and response |
 | :-- | :-- |
 | Edge gateway is down | Nothing gets in. Run at least two |
-| Keycloak is down | New sign-ins stop. Keep a tested emergency account |
+| Everyday Keycloak is down | New sign-ins to applications stop, and no new device joins the private network |
+| Privileged Keycloak or its directory is down | Administration stops, and applications continue. The emergency account repairs a Keycloak that runs. The out-of-band road repairs one that does not |
+| Management entrance is down | Administration stops. Run at least two |
 | Outbound proxy is down | Nothing gets out. Run at least two |
-| NetBird is down | Remote administration stops. Keep a local way in |
+| NetBird is down | Remote administration stops. Named people use the out-of-band road |
+| The out-of-band road is down | Nobody notices in daily work, so its silence raises an alert |
 
 ## Limits
 
+- Both sign-in chains use the same product, so a flaw in Keycloak is in both.
+- The one-time code of the out-of-band road can be phished. The key of its tunnel makes up for it.
 - Coraza's plug-in for Envoy has had no release that we found since July 2025, and its notes advise extensive testing. Our own light test passed ([finding 7](../arc42/08-integration.md#7-the-web-firewall-needs-a-trial)).
 - A WAF reduces known attack patterns. It does not fix a vulnerable application.
 - The outbound proxy knows names, not intentions. Data can still leave through a destination that is allowed.

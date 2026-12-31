@@ -95,7 +95,7 @@ flowchart LR
 - A stolen token works for up to three hours, from a caller that Cilium allows, until the identity is suspended.
 - The list of the fallback tends to grow. Its end dates must be looked at.
 
-**Follows from this decision:** CTL-01 to CTL-03 and new requirements for the checks below, IDN-02 (three hours for tokens), the Control, Identity and Network layers, sections 4 to 8, risk R17 (smaller) and the shared risk of SPIRE (larger), the gates of EN5 and EN9, technical debt about ztunnel, and the C4 model. The requirements are changed. The rest is not yet, and still describes calls inside a cluster as ADR-0017 did.
+**Follows from this decision:** CTL-01 to CTL-03 and new requirements for the checks below, IDN-02 (three hours for tokens), the Control, Identity and Network layers, sections 4 to 8, risk R17 (smaller) and the shared risk of SPIRE (larger), the gates of EN5 and EN9, technical debt about ztunnel, and the C4 model. The requirements, principles, layers, sections 3 and 5 to 7, the runway and the C4 model are changed. The joints and the risks are not yet.
 
 ## Verification
 

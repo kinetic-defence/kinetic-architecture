@@ -96,7 +96,7 @@ The out-of-band road ([ADR-0034](0034-reach-consoles-out-of-band-with-guacamole-
 - **The clients of AI agents.** midPoint would create them in Keycloak ([ADR-0031](0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md)). The right to manage clients may reach further than rule 4 allows. This must be tested, or go through a small service in between.
 - **The hardware key of a person** is registered in Keycloak, although it belongs to the identity. For privileged accounts a second person must be present.
 
-**Follows from this decision:** principle P2 names the perimeter, a new principle P10 names this separation, and sections 4, 5, 8 and 12 and the layers Identity, Edge, Control and Intent follow. The principles are changed. The rest is not yet.
+**Follows from this decision:** principle P2 names the perimeter, a new principle P10 names this separation, and sections 4, 5, 8 and 12 and the layers Identity, Edge, Control and Intent follow. The requirements, principles, layers, sections 3 and 5 to 7, the runway and the C4 model are changed. The joints, the threat model and the risks are not yet.
 
 ## Verification
 
