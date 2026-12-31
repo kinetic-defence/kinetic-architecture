@@ -66,8 +66,8 @@ Two Keycloaks separate the program, the database and the root. This is what the 
 | The same product, twice | A flaw in Keycloak is in both. An outage or a failed upgrade hits only one | Fast updates, the everyday one first, so that a bad version does not reach administrators. No way to the privileged one from the internet. The [local way in](../arc42/07-runway.md#en4-let-people-in-one-way), which must not need Keycloak ([ADR-0034](0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md)) |
 | The master realm of a Keycloak | Whoever controls it controls the realm beside it | Few named administrators, limited roles, and an alert on each use |
 | The privileged realm feeds both master realms | A stolen privileged account may become root of both | Only listed accounts are passed on, and they cannot manage sign-in sources or users of the master realm |
-| A system that creates accounts in both sources | A stolen one opens both chains | Separate credentials for each source, and a second person to open privileged accounts ([ADR-0031](0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md), proposed) |
-| The person's own computer | Both sign-ins happen on the same machine | A hardware key asks for a touch each time. [ADR-0032](0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md) proposes that the machine proves itself too |
+| A system that creates accounts in both sources | A stolen one opens both chains | Separate credentials for each source, and a second person to open privileged accounts ([ADR-0031](0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md)) |
+| The person's own computer | Both sign-ins happen on the same machine | A hardware key asks for a touch each time. [ADR-0032](0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md) adds that the machine proves itself too |
 
 ## Options considered
 
@@ -87,13 +87,13 @@ The draft of this record had one Keycloak. The maintainer accepted it with a sec
 **Harder:**
 
 - Engineers and administrators have two accounts and at least one hardware key each.
-- An account must be closed in each chain when a person leaves. Nothing in KINETIC does this yet; ADR-0031 proposes it.
+- An account must be closed in each chain when a person leaves. midPoint does this from EN15 on (ADR-0031), and people do it by hand until then.
 - Two Keycloaks must be updated, backed up and watched. This adds to risk R1.
 - An internal directory is one more system to run and back up. Its product is not chosen.
 
 **Not solved:**
 
-- **Who creates and removes accounts, and who reviews them,** also for AI agents. ADR-0031 proposes an answer.
+- **Who creates and removes accounts, and who reviews them,** also for AI agents. ADR-0031 answers this.
 - **NetBird's own password sign-in.** Its documentation says that signing in with an e-mail address and password is always offered beside other services. It must be shown that this can be closed, or EDG-02 fails.
 
 **Used by [ADR-0029](0029-suspend-a-suspect-identity-until-it-is-reauthorised.md):** a suspect identity is suspended in one chain or in all of them, depending on the violation.

@@ -4,7 +4,7 @@ Date: 2026-12-30
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
@@ -48,8 +48,10 @@ Each capability has one entry: its requirements, the product and version, the st
 | **At a gate** of the runway | Does it meet the requirements of this enabler? | The gate stays shut. What depends on it waits |
 | **At each new version** | Do the same tests still pass? | The old version stays |
 | **Every week,** by the tests of [ADR-0022](0022-test-every-layer-continuously-in-three-ways.md) | Does the control still refuse what it must? | State *Watch*, and an alert |
-| **Every three months** | Is the licence unchanged? Is it still maintained? Are known flaws fixed in time? | State *Watch* |
-| **Every year** | Would we choose it again, compared with the next best? | A new ADR |
+| **Every three months,** once it is in use | Is the licence unchanged? Is it still maintained? Are known flaws fixed in time? | State *Watch* |
+| **Every year,** once it is in use | Would we choose it again, compared with the next best? | A new ADR |
+
+Before a product is in use, only the gates of the runway judge it. A small team would otherwise spend its time on reviews of products that do nothing yet.
 
 ### Rules
 
@@ -62,12 +64,12 @@ Each capability has one entry: its requirements, the product and version, the st
 
 ### The first entries: identity and access
 
-All are **Candidate**. None has been tested.
+All are **Candidate**. One has been tried in part: OpenLDAP as the internal directory, together with midPoint and Keycloak ([ADR-0031](0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md#what-the-test-showed-on-30-december-2026)). It passed under four rules, and is not chosen yet.
 
 | Capability | Product | Decisive test | Next best |
 | :-- | :-- | :-- | :-- |
 | Know who exists, with owner and end date | midPoint | Closes a person in both chains in one run | Apache Syncope |
-| Hold privileged accounts | Internal directory, not chosen | midPoint can switch off, and not on | None yet |
+| Hold privileged accounts | Internal directory, not chosen. OpenLDAP is the first candidate | midPoint can switch off, and not on | 389 Directory Server, not looked at yet |
 | Prove a person | Keycloak | Three realms on two installations, and no token is accepted in two | Another OpenID Connect provider for one of the two |
 | Prove a workload | SPIRE | A certificate from test is refused in production | None yet |
 | Prove a device | SPIRE with the TPM | A normal browser shows person and device | A certificate in the TPM, without SPIRE |
@@ -92,7 +94,7 @@ All are **Candidate**. None has been tested.
 
 **Harder:** Writing requirements that name no product. Keeping an alternative known for each. One more routine for a small team.
 
-**Would change if accepted:** the project tables of all layers get a state and a next best product, the register covers all seven layers, and `cargo xtask check` looks for entries without evidence, owner or date. None of this has been done yet.
+**Follows from this decision:** the project tables of all layers get a state and a next best product, the register covers all seven layers, and `cargo xtask check` looks for entries without evidence, owner or date. None of this has been done yet.
 
 ## Verification
 

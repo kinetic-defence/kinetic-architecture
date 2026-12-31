@@ -4,7 +4,7 @@ Date: 2026-12-30
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
@@ -19,7 +19,7 @@ A castle with several courtyards solves this differently. Whoever breaks the fir
 
 ## Decision
 
-**The design is measured by the time and the knowledge that it gives us, and not by the strength of one wall. An intruder is slowed at every border, watched all the time, and led to decoys that hold nothing real.**
+**The design is measured by the time and the knowledge that it gives us, and not by the strength of one wall. An intruder is slowed at every border, watched all the time, and led to decoys that hold nothing real. This is built in two steps: false credentials after EN6 of the [runway](../arc42/07-runway.md#six-more-enablers), and false services and the labyrinth after EN16, if a test shows that they slow an attacker.**
 
 ```mermaid
 flowchart LR
@@ -66,6 +66,8 @@ flowchart LR
 3. **False credentials,** placed where an intruder looks: in files, in memory, in old repositories. They open nothing. Nobody has a reason to use one, so each use is a strong sign.
 4. **False services** in each zone, which look like the neighbours of real ones.
 5. **A labyrinth:** a closed set of machines with invented data, where a suspended identity can be led instead of being refused. It keeps the attacker busy and shows what they want.
+
+**Two steps.** Means 1 and 2 use what the other decisions build. The first step adds means 3, because it costs little and gives a strong sign. The second adds means 4 and 5. It waits for the suspension of EN16, and for a trial in the closed range: if the attacker does not need longer with them than without, they are not built.
 
 ### Anticipate the next step
 
@@ -115,7 +117,7 @@ Both products are written in Python, and are used as they are. [ADR-0035](0035-j
 - **How well decoys hold AI agents.** Many agents work side by side, so a delay for one is not a delay for all. We found no measurement. The closed range must show it.
 - **Colleagues who touch a decoy by mistake.** They are asked, and not accused. Recording people needs legal advice first.
 
-**Would change if accepted:** principles in section 4 (a new one: *buy time, and stay in control*), sections 1, 5, 6 and 8, the Telemetry and Network layers, the threat model with the four times, ADR-0022's tests, and the C4 model. None of these has been changed yet.
+**Follows from this decision:** principles in section 4 (P11: *buy time, and stay in control*), sections 1, 5, 6 and 8, the Telemetry and Network layers, the threat model with the four times, ADR-0022's tests, and the C4 model. The principles are changed. The rest is not yet.
 
 ## Verification
 
@@ -128,7 +130,7 @@ Nothing has been built or tested. Before this counts as working, show that:
 5. while the labyrinth is flooded, an alert from another source still arrives in time;
 6. a business cycle passes with no more than a few alarms from colleagues.
 
-Checks 1 to 3 become numbered requirements if this record is accepted.
+Checks 1 to 3 still have to become numbered requirements.
 
 ## Sources
 

@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-Principle P2 says that identity counts, and not location. An address never grants access. This makes identity the perimeter: the line that an attacker must cross is no longer the edge of a network, but the proof of who is asking.
+Principle P2 said that identity counts, and not location. An address never grants access. This makes identity the perimeter: the line that an attacker must cross is no longer the edge of a network, but the proof of who is asking.
 
 Whoever controls that line controls everything behind it. Two different questions meet there:
 
@@ -53,7 +53,7 @@ flowchart LR
 | **Gives it back by** | A new decision about entitlement | Reauthorisation |
 | **When it is down** | Nothing new. Everybody keeps working | Requests are refused |
 
-midPoint, suspension and the identity of devices are proposed in ADRs 0029, 0031 and 0032, and are not accepted with this record. The division holds whichever product does the work.
+midPoint is decided in ADR-0031, suspension in ADR-0029, and the identity of devices in ADR-0032. The division holds whichever product does the work.
 
 ### Rules
 
@@ -96,7 +96,7 @@ The out-of-band road ([ADR-0034](0034-reach-consoles-out-of-band-with-guacamole-
 - **The clients of AI agents.** midPoint would create them in Keycloak ([ADR-0031](0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md)). The right to manage clients may reach further than rule 4 allows. This must be tested, or go through a small service in between.
 - **The hardware key of a person** is registered in Keycloak, although it belongs to the identity. For privileged accounts a second person must be present.
 
-**Follows from this decision:** principle P2 names the perimeter, a new principle P10 names this separation, and sections 4, 5, 8 and 12 and the layers Identity, Edge, Control and Intent follow. None of these has been changed yet. The principles change once, together with those of the other records on identity.
+**Follows from this decision:** principle P2 names the perimeter, a new principle P10 names this separation, and sections 4, 5, 8 and 12 and the layers Identity, Edge, Control and Intent follow. The principles are changed. The rest is not yet.
 
 ## Verification
 

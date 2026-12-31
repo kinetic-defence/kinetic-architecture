@@ -4,7 +4,7 @@ Date: 2026-12-30
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
@@ -19,7 +19,7 @@ This task is called **identity governance**: to decide and record who should hav
 
 ## Decision
 
-**midPoint is the source of truth for the identities of people and AI agents, their roles and their owners. It may close privileged access by itself, and may open it only with a second person.**
+**midPoint is the source of truth for the identities of people and AI agents, their roles and their owners. It may close privileged access by itself, and may open it only with a second person. It starts at EN15 of the [runway](../arc42/07-runway.md#six-more-enablers), and until then people do this by hand.**
 
 ```mermaid
 flowchart LR
@@ -57,7 +57,7 @@ Each identity has one source of truth (INT-01), and each has a human owner.
 ### Rules
 
 1. **Roles, not single rights.** A role names what a task needs. midPoint gives the role, Keycloak puts it in the token, and OPA decides with it.
-2. **The two chains stay apart.** midPoint uses separate credentials for the two account sources. In the internal directory it may create an account that is switched off, propose its groups, and switch an account off. A second person, with an account of their own in that directory, switches it on and adds it to a group. The directory enforces this, not midPoint.
+2. **The two chains stay apart.** midPoint uses separate credentials for the two account sources. In the internal directory it may create an account that is switched off, propose its groups, and switch an account off. A second person, with an account of their own in that directory, switches it on and adds it to a group. The directory enforces that midPoint cannot open anything. That a *second* person agrees is an approval outside the directory, because the directory cannot tell whether somebody opens access for themself ([test](#what-the-test-showed-on-30-december-2026)).
 3. **Closing is always automatic.** When a person leaves, the accounts in both chains are closed in the same run, and their agents with them.
 4. **An AI agent is treated like a new colleague.** It has a human owner, a stated purpose, the smallest role for one task, and an end date of at most 90 days. If the owner leaves, the agent stops. It never gets a privileged role, and a harmful action needs a person's approval.
 5. **Rights are reviewed.** Privileged roles every three months, all others once a year. A right that nobody confirms ends.
@@ -65,6 +65,7 @@ Each identity has one source of truth (INT-01), and each has a human owner.
 7. **midPoint does not lift a suspension.** ADR-0029 decides on trust now, and midPoint on access in general. An account can be right in midPoint and still suspended.
 8. **Configuration is in Git,** as midPoint's own XML, with the usual approval. Scripts in it stay at simple mappings, because larger logic would be our own code in another language ([ADR-0007](0007-write-our-own-code-only-in-rust.md)).
 9. **Place.** It belongs to the Intent layer, runs in the Platform zone, and is reached through the privileged realm. That realm must therefore exist first: two people make the first privileged accounts by hand, and midPoint takes them over.
+10. **Until EN15, by hand.** Two people open and close the few privileged accounts. A leaver is closed in both chains on the same day, from a written list. AI agents get no identity before that.
 
 ## Options considered
 
@@ -95,7 +96,7 @@ Each identity has one source of truth (INT-01), and each has a human owner.
 - **The connection to the everyday sign-in service** depends on which one the organisation has.
 - **How an agent's token shows for whom it acts.** Keycloak supports this kind of delegation only as a preview. Revoking a token does not revoke one that was exchanged for it, so the suspension list must name both the agent and the person.
 
-**Would change if accepted:** the Intent, Edge and Control layers, the ownership table, sections 3 and 5 to 8, the flow matrix (Platform to the everyday sign-in service, through the outbound proxy), a new risk for midPoint, the runway (after EN4, see the [proposed order](../arc42/07-runway.md#proposed-six-more-enablers)), and the C4 model. None of these has been changed yet.
+**Follows from this decision:** the Intent, Edge and Control layers, the ownership table, sections 3 and 5 to 8, the flow matrix (Platform to the everyday sign-in service, through the outbound proxy), a new risk for midPoint, the runway (after EN4, see the [order](../arc42/07-runway.md#six-more-enablers)), and the C4 model. None of these has been changed yet.
 
 ## Verification
 
@@ -110,7 +111,7 @@ Only the directory was tried, on throwaway containers ([results](#what-the-test-
 7. midPoint is restored from a backup, and its first run changes nothing;
 8. the emergency account is unknown to midPoint.
 
-Checks 1 to 4 and 6 become numbered requirements if this record is accepted.
+Checks 1 to 4 and 6 still have to become numbered requirements.
 
 ### The first test: off, but not on
 
