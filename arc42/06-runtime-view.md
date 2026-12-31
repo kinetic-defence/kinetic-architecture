@@ -31,17 +31,17 @@ Anna opens an application in her browser.
 sequenceDiagram
 
   actor 1 as User<br />[Person]
-  participant 10 as Edge gateway<br />[Container: Envoy, Coraza]
-  participant 11 as Identity provider<br />[Container: Keycloak]
-  participant 19 as Service proxy<br />[Container: Envoy]
-  participant 26 as Policy engine<br />[Container: Open Policy Agent]
-  participant 5 as Protected workloads<br />[Software System]
+  participant 14 as Edge gateway<br />[Container: Envoy, Coraza]
+  participant 15 as Everyday identity provider<br />[Container: Keycloak]
+  participant 29 as Service proxy<br />[Container: Envoy]
+  participant 36 as Policy engine<br />[Container: Open Policy Agent]
+  participant 6 as Protected workloads<br />[Software System]
 
-  1->>10: Opens the application<br />[HTTPS]
-  10->>11: Passes the sign-in on<br />[OIDC]
-  10->>19: Forwards the request over mutual TLS<br />[HTTPS, mTLS]
-  19->>26: Asks whether this user may do this<br />[gRPC, ext_authz]
-  19->>5: Passes the allowed request<br />[HTTP, local]
+  1->>14: Opens the application<br />[HTTPS]
+  14->>15: Passes the sign-in on<br />[OIDC]
+  14->>29: Forwards the request over mutual TLS<br />[HTTPS, mTLS]
+  29->>36: Asks whether this user may do this<br />[gRPC, ext_authz]
+  29->>6: Passes the allowed request<br />[HTTP, local]
 ```
 
 <!-- /c4:Request -->
@@ -54,7 +54,7 @@ sequenceDiagram
 | 4. The proxy asks OPA | May Anna do this, to this item? | Refused, with a reason in the log |
 | 5. The application answers | – | – |
 
-Four more controls act **without being asked**, so they are not in the diagram. Cilium lets only listed callers connect to this service. Tetragon watches what the application does. SELinux or AppArmor keeps it within fixed limits. Kyverno checked its image before it started.
+OPA also refuses Anna if her identity is suspended ([section 6.8](#68-an-identity-leaves-its-role)). Four more controls act **without being asked**, so they are not in the diagram. Cilium lets only listed callers connect to this service. Tetragon watches what the application does. SELinux or AppArmor keeps it within fixed limits. Kyverno checked its image before it started.
 
 ### When that service calls another one
 
@@ -65,18 +65,62 @@ The web service needs the stock level, from a service in the same cluster.
 ```mermaid
 sequenceDiagram
 
-  participant 61 as Cluster deployment<br />[Container: Flux]
-  participant 25 as Service mesh<br />[Container: Cilium, Envoy]
-  participant 5 as Protected workloads<br />[Software System]
+  participant 76 as Cluster deployment<br />[Container: Flux]
+  participant 35 as Service mesh<br />[Container: Cilium, Envoy]
+  participant 6 as Protected workloads<br />[Software System]
+  participant 26 as SPIRE agent<br />[Container: SPIRE]
+  participant 36 as Policy engine<br />[Container: Open Policy Agent]
 
-  61->>25: Applied the list of callers and paths earlier<br />[Kubernetes API]
-  5->>25: The web service asks for the stock level<br />[HTTP]
-  25->>5: Passes the call to the stock service, if it is listed<br />[HTTP]
+  76->>35: Applied the list of callers and paths earlier<br />[Kubernetes API]
+  6->>26: The web service gets a token that is valid for the stock service only<br />[Workload API, Unix socket]
+  6->>35: It asks for the stock level, and shows the token<br />[HTTP]
+  35->>6: Lets the call through to the stock service, if the caller is listed<br />[HTTP]
+  6->>36: The stock service checks the token, and asks whether the caller is suspended<br />[HTTP, local]
 ```
 
 <!-- /c4:InternalCall -->
 
-Neither program notices the mesh. Cilium knows the caller by its identity in the cluster, and checks the list, the path and the method. There is no certificate on this call yet, because Cilium's mutual TLS is not ready ([ADR-0017](../adr/0017-use-cilium-service-mesh-between-services.md)). A service that needs one keeps its own proxy.
+Two independent checks, and both must say yes ([ADR-0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md)):
+
+- **Cilium** knows the caller by its labels in the cluster. It decides who may connect, and is the fallback.
+- **The stock service** checks the token: is it genuine, meant for this service, not expired, and is the caller not suspended? Then it decides which function and data the caller may have.
+
+If the call is made for Anna, a token of hers that was issued for the stock service comes along, and both must be allowed. A service that holds sensitive data or can change others asks for mutual TLS instead of a token. A bought service that cannot check gets an Envoy beside it.
+
+### When an administrator works
+
+Per opens Nautobot from a listed computer.
+
+<!-- c4:AdminRequest -->
+
+```mermaid
+sequenceDiagram
+
+  participant 12 as Administrator workstation<br />[Software System]
+  participant 19 as Private access<br />[Container: NetBird]
+  participant 16 as Management entrance<br />[Container: Envoy]
+  participant 17 as Privileged identity provider<br />[Container: Keycloak, second installation]
+  participant 18 as Privileged directory<br />[Container: LDAP, product not chosen]
+  participant 36 as Policy engine<br />[Container: Open Policy Agent]
+  participant 62 as Network source of truth<br />[Container: Nautobot, Firewall Models, Golden Config]
+
+  12->>19: Joins the private network with an everyday sign-in<br />[WireGuard]
+  12->>16: Opens Nautobot, and shows the certificate of the device<br />[HTTPS, mTLS]
+  16->>17: Passes the privileged sign-in on<br />[OIDC]
+  17->>18: Checks the separate account<br />[LDAPS]
+  16->>36: Asks about person, device and suspension<br />[gRPC, ext_authz]
+  16->>62: Passes the allowed request<br />[HTTPS, mTLS]
+```
+
+<!-- /c4:AdminRequest -->
+
+| Refused when | By |
+| :-- | :-- |
+| Per uses an everyday account | The management entrance: wrong realm ([ADR-0030](../adr/0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md)) |
+| The computer is not listed, or belongs to somebody else | OPA ([ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)) |
+| Per or the computer is suspended | OPA ([ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md)) |
+
+If the identity services are down, this road is closed. Named people then use the [out-of-band road](05-building-block-view.md#the-out-of-band-road).
 
 ## 6.3 A service gets its identity
 
@@ -87,17 +131,17 @@ A service starts. It has no password, and still must prove who it is. [Workload 
 ```mermaid
 sequenceDiagram
 
-  participant 16 as SPIRE cluster server<br />[Container: SPIRE, Controller Manager]
-  participant 15 as SPIRE root server<br />[Container: SPIRE]
-  participant 61 as Cluster deployment<br />[Container: Flux]
-  participant 19 as Service proxy<br />[Container: Envoy]
-  participant 17 as SPIRE agent<br />[Container: SPIRE]
+  participant 25 as SPIRE cluster server<br />[Container: SPIRE, Controller Manager]
+  participant 24 as SPIRE root server<br />[Container: SPIRE]
+  participant 76 as Cluster deployment<br />[Container: Flux]
+  participant 29 as Service proxy<br />[Container: Envoy]
+  participant 26 as SPIRE agent<br />[Container: SPIRE]
 
-  16->>15: Gets a signing certificate for this cluster<br />[gRPC]
-  61->>16: Registers which workload gets which name<br />[Kubernetes API]
-  19->>17: Asks who am I<br />[SDS, Unix socket]
-  17->>16: Proves the node, and requests the identity<br />[gRPC]
-  19->>17: Receives a certificate that expires in hours<br />[SDS, Unix socket]
+  25->>24: Gets a signing certificate for this cluster<br />[gRPC]
+  76->>25: Registers which workload gets which name<br />[Kubernetes API]
+  29->>26: Asks who am I<br />[SDS, Unix socket]
+  26->>25: Proves the node, and requests the identity<br />[gRPC]
+  29->>26: Receives a certificate that expires in hours<br />[SDS, Unix socket]
 ```
 
 <!-- /c4:IdentityIssue -->
@@ -115,16 +159,16 @@ The shop needs a payment provider on the internet.
 ```mermaid
 sequenceDiagram
 
-  participant 5 as Protected workloads<br />[Software System]
-  participant 19 as Service proxy<br />[Container: Envoy]
-  participant 13 as Outbound proxy<br />[Container: Envoy]
-  participant 8 as External services<br />[Software System]
-  participant 36 as Telemetry collector<br />[Container: OpenTelemetry Collector]
+  participant 6 as Protected workloads<br />[Software System]
+  participant 29 as Service proxy<br />[Container: Envoy]
+  participant 20 as Outbound proxy<br />[Container: Envoy]
+  participant 9 as External services<br />[Software System]
+  participant 47 as Telemetry collector<br />[Container: OpenTelemetry Collector]
 
-  5->>19: Calls an outside service<br />[HTTP, local]
-  19->>13: Forwards the call over mutual TLS<br />[HTTPS, mTLS]
-  13->>8: Connects, if this service may use this destination<br />[HTTPS]
-  13->>36: Reports a refused destination<br />[JSON, local file]
+  6->>29: Calls an outside service<br />[HTTP, local]
+  29->>20: Forwards the call over mutual TLS<br />[HTTPS, mTLS]
+  20->>9: Connects, if this service may use this destination<br />[HTTPS]
+  20->>47: Reports a refused destination<br />[JSON, local file]
 ```
 
 <!-- /c4:OutboundCall -->
@@ -158,20 +202,20 @@ An engineer needs a new rule between two zones. No person ever types it into a f
 sequenceDiagram
 
   actor 2 as Engineer<br />[Person]
-  participant 49 as Network source of truth<br />[Container: Nautobot, Firewall Models, Golden Config]
-  participant 50 as Intent exporter<br />[Container: Rust, not written yet]
-  participant 54 as Policy source of truth<br />[Container: Forgejo]
-  participant 56 as Build and test runners<br />[Container: Forgejo Runner]
-  participant 58 as Network validation<br />[Container: Batfish]
+  participant 62 as Network source of truth<br />[Container: Nautobot, Firewall Models, Golden Config]
+  participant 63 as Intent exporter<br />[Container: Rust, not written yet]
+  participant 68 as Policy source of truth<br />[Container: Forgejo]
+  participant 70 as Test runners<br />[Container: Forgejo Runner]
+  participant 73 as Network validation<br />[Container: Batfish]
   actor 3 as Approver<br />[Person]
 
-  2->>49: Saves a new rule<br />[HTTPS]
-  49->>50: Notifies<br />[Webhook, HTTPS]
-  50->>49: Reads the intent<br />[REST or GraphQL]
-  50->>54: Opens a pull request with a fixed version<br />[HTTPS]
-  54->>56: Starts the checks<br />[HTTPS, polled by the runner]
-  56->>58: Tests the rendered rules<br />[API]
-  3->>54: Approves that version<br />[HTTPS]
+  2->>62: Saves a new rule<br />[HTTPS]
+  62->>63: Notifies<br />[Webhook, HTTPS]
+  63->>62: Reads the intent<br />[REST or GraphQL]
+  63->>68: Opens a pull request with a fixed version<br />[HTTPS]
+  68->>70: Starts the checks<br />[HTTPS, polled by the runner]
+  70->>73: Tests the rendered rules<br />[API]
+  3->>68: Approves that version<br />[HTTPS]
 ```
 
 <!-- /c4:FirewallPropose -->
@@ -183,17 +227,17 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
 
-  participant 54 as Policy source of truth<br />[Container: Forgejo]
-  participant 57 as Deploy runners<br />[Container: Forgejo Runner]
-  participant 18 as Secrets store<br />[Container: OpenBao]
-  participant 59 as Host and device deployment<br />[Container: Ansible]
-  participant 28 as Zone firewall<br />[Container: OPNsense]
+  participant 68 as Policy source of truth<br />[Container: Forgejo]
+  participant 72 as Deploy runners<br />[Container: Forgejo Runner]
+  participant 28 as Secrets store<br />[Container: OpenBao]
+  participant 74 as Host and device deployment<br />[Container: Ansible]
+  participant 38 as Zone firewall<br />[Container: OPNsense]
 
-  54->>57: Starts the deployment of that version<br />[HTTPS, polled by the runner]
-  57->>18: Gets a credential for this job<br />[HTTPS]
-  57->>59: Deploys that version<br />[CLI]
-  59->>28: Configures the firewall<br />[HTTPS]
-  59->>28: Compares later, and reports drift<br />[HTTPS]
+  68->>72: Starts the deployment of that version<br />[HTTPS, polled by the runner]
+  72->>28: Gets a credential for this job<br />[HTTPS]
+  72->>74: Deploys that version<br />[CLI]
+  74->>38: Configures the firewall<br />[HTTPS]
+  74->>38: Compares later, and reports drift<br />[HTTPS]
 ```
 
 <!-- /c4:FirewallDeploy -->
@@ -216,19 +260,23 @@ The road is the same for an application, a policy for Cilium and a rule in OPA. 
 sequenceDiagram
 
   actor 2 as Engineer<br />[Person]
-  participant 54 as Policy source of truth<br />[Container: Forgejo]
-  participant 56 as Build and test runners<br />[Container: Forgejo Runner]
-  participant 30 as Build checks<br />[Container: Gitleaks, Trivy, cosign]
+  participant 68 as Policy source of truth<br />[Container: Forgejo]
+  participant 70 as Test runners<br />[Container: Forgejo Runner]
+  participant 40 as Build checks<br />[Container: Gitleaks, Trivy]
   actor 3 as Approver<br />[Person]
-  participant 18 as Secrets store<br />[Container: OpenBao]
-  participant 55 as Artefact registry<br />[Container: Forgejo packages]
+  participant 71 as Release runners<br />[Container: Forgejo Runner]
+  participant 41 as Release signing<br />[Container: cosign, Trivy]
+  participant 28 as Secrets store<br />[Container: OpenBao]
+  participant 69 as Artefact registry<br />[Container: Forgejo packages]
 
-  2->>54: Proposes a change<br />[Git, HTTPS]
-  54->>56: Starts the checks<br />[HTTPS, polled by the runner]
-  56->>30: Looks for secrets and vulnerabilities<br />[CLI]
-  3->>54: Approves the change<br />[HTTPS]
-  30->>18: Requests a signature<br />[HTTPS]
-  56->>55: Stores the signed artefact<br />[OCI, HTTPS]
+  2->>68: Proposes a change<br />[Git, HTTPS]
+  68->>70: Starts the checks<br />[HTTPS, polled by the runner]
+  70->>40: Looks for secrets and vulnerabilities<br />[CLI]
+  3->>68: Approves the change<br />[HTTPS]
+  68->>71: Starts the build of the approved version on a clean machine<br />[HTTPS, polled by the runner]
+  71->>41: Records contents and origin<br />[CLI]
+  41->>28: Requests a signature<br />[HTTPS]
+  71->>69: Stores the signed artefact<br />[OCI, HTTPS]
 ```
 
 <!-- /c4:SoftwareBuild -->
@@ -240,19 +288,19 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
 
-  participant 61 as Cluster deployment<br />[Container: Flux]
-  participant 55 as Artefact registry<br />[Container: Forgejo packages]
-  participant 31 as Admission control<br />[Container: Kyverno]
-  participant 5 as Protected workloads<br />[Software System]
+  participant 76 as Cluster deployment<br />[Container: Flux]
+  participant 69 as Artefact registry<br />[Container: Forgejo packages]
+  participant 42 as Admission control<br />[Container: Kyverno]
+  participant 6 as Protected workloads<br />[Software System]
 
-  61->>55: Pulls it and verifies the signature<br />[OCI, HTTPS]
-  61->>31: Applies policy in the cluster<br />[Kubernetes API]
-  31->>5: Admits the signed image<br />[Admission webhook]
+  76->>69: Pulls it and verifies the signature<br />[OCI, HTTPS]
+  76->>42: Applies policy in the cluster<br />[Kubernetes API]
+  42->>6: Admits the signed image<br />[Admission webhook]
 ```
 
 <!-- /c4:SoftwareDeploy -->
 
-The signature is checked at the end of the road, not only at the beginning. So a changed image in the registry is refused by the cluster itself.
+The machine that builds and signs is not the one that tested the proposal, and neither can deploy ([ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md)). The signature is checked at the end of the road, not only at the beginning. So a changed image in the registry is refused by the cluster itself.
 
 A **host** follows the same road, with one more step, because the machine must restart. The cluster moves its programs to other machines, installs the new image, and restarts. If the image does not boot, the machine returns to the previous one ([ADR-0009](../adr/0009-build-virtual-machine-hosts-from-immutable-kairos-images.md)).
 
@@ -265,28 +313,28 @@ An attacker finds a flaw in a web application and tries to start a shell. The WA
 ```mermaid
 sequenceDiagram
 
-  participant 32 as Runtime enforcement<br />[Container: Tetragon, eBPF]
-  participant 5 as Protected workloads<br />[Software System]
-  participant 36 as Telemetry collector<br />[Container: OpenTelemetry Collector]
-  participant 35 as Flow observer<br />[Container: Hubble]
-  participant 37 as Telemetry sender<br />[Container: Envoy]
-  participant 38 as Telemetry entrance<br />[Container: Envoy]
-  participant 39 as Telemetry gateway<br />[Container: OpenTelemetry Collector]
-  participant 41 as Log store<br />[Container: VictoriaLogs]
-  participant 45 as Event correlation<br />[Container: Wazuh]
-  participant 47 as Team messages<br />[Container: Mattermost]
+  participant 43 as Runtime enforcement<br />[Container: Tetragon, eBPF]
+  participant 6 as Protected workloads<br />[Software System]
+  participant 47 as Telemetry collector<br />[Container: OpenTelemetry Collector]
+  participant 46 as Flow observer<br />[Container: Hubble]
+  participant 48 as Telemetry sender<br />[Container: Envoy]
+  participant 49 as Telemetry entrance<br />[Container: Envoy]
+  participant 50 as Telemetry gateway<br />[Container: OpenTelemetry Collector]
+  participant 52 as Log store<br />[Container: VictoriaLogs]
+  participant 56 as Event correlation<br />[Container: Wazuh]
+  participant 58 as Team messages<br />[Container: Mattermost]
   actor 4 as Security analyst<br />[Person]
 
-  32->>5: Blocks a shell in a web service<br />[eBPF]
-  32->>36: Writes the event<br />[JSON, local file]
-  35->>36: Writes the related flows<br />[JSON, local file]
-  36->>37: Passes both on, without secrets<br />[OTLP, local]
-  37->>38: Sends them over mutual TLS<br />[OTLP, mTLS]
-  38->>39: Passes them on, because the sender is listed<br />[OTLP, local]
-  39->>41: Keeps them as evidence<br />[OTLP, HTTPS]
-  39->>45: Hands them over for correlation<br />[JSON, local file]
-  45->>47: Raises one correlated alert<br />[Webhook, HTTPS]
-  47->>4: Notifies a named person<br />[HTTPS]
+  43->>6: Blocks a shell in a web service<br />[eBPF]
+  43->>47: Writes the event<br />[JSON, local file]
+  46->>47: Writes the related flows<br />[JSON, local file]
+  47->>48: Passes both on, without secrets<br />[OTLP, local]
+  48->>49: Sends them over mutual TLS<br />[OTLP, mTLS]
+  49->>50: Passes them on, because the sender is listed<br />[OTLP, local]
+  50->>52: Keeps them as evidence<br />[OTLP, HTTPS]
+  50->>56: Hands them over for correlation<br />[JSON, local file]
+  56->>58: Raises one correlated alert<br />[Webhook, HTTPS]
+  58->>4: Notifies a named person<br />[HTTPS]
 ```
 
 <!-- /c4:AlertFlow -->
@@ -319,7 +367,40 @@ flowchart TB
 
 The bottom box is there on purpose. No design prevents everything.
 
-## 6.8 When a part stops
+## 6.8 An identity leaves its role
+
+A service calls a system that it never needed, and Tetragon reports a program that does not belong there. Two different sources agree.
+
+<!-- c4:Suspend -->
+
+```mermaid
+sequenceDiagram
+
+  participant 53 as Alert rules<br />[Container: vmalert]
+  participant 51 as Metrics store<br />[Container: VictoriaMetrics]
+  participant 60 as Suspension controller<br />[Container: Rust, not written yet]
+  participant 67 as Identity governance<br />[Container: midPoint]
+  participant 36 as Policy engine<br />[Container: Open Policy Agent]
+  participant 14 as Edge gateway<br />[Container: Envoy, Coraza]
+  actor 3 as Approver<br />[Person]
+  participant 68 as Policy source of truth<br />[Container: Forgejo]
+
+  53->>51: Keeps the alerts of two different sources<br />[HTTPS]
+  60->>51: Reads both alerts<br />[HTTPS, read only]
+  60->>67: Reads which other identities belong to it<br />[HTTPS, read only]
+  36->>60: Fetches the new signed list within seconds<br />[HTTPS]
+  14->>36: Asks about the next request, and gets a refusal<br />[gRPC, ext_authz]
+  3->>68: Approves the reauthorisation later<br />[HTTPS]
+  60->>68: Reads the approval, and takes the identity off the list<br />[HTTPS, read only]
+```
+
+<!-- /c4:Suspend -->
+
+Nothing is deleted. The certificate is still valid, and is refused all the same. How trust comes back depends on what happened: sign in again, let a second person review it, or build it anew ([ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md)). A part that many others need, such as Keycloak, is not closed as a whole. Its forbidden action is refused, and the copy that tried it is replaced ([ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md)).
+
+Until EN16 of the [runway](07-runway.md#six-more-enablers), people suspend by hand.
+
+## 6.9 When a part stops
 
 [ADR-0016](../adr/0016-fail-closed-fail-static-or-fail-loud.md) sets three behaviours: controls fail **closed**, management fails **static**, and telemetry fails **loud**. The effect:
 
@@ -333,7 +414,11 @@ Read the lower half first. The systems that *manage* can stop without stopping a
 | Outbound proxy | Whatever needs the outside fails. The rest works |
 | Suricata, while it refuses | The traffic that it checks is refused: from the internet, to the internet, and from devices. Users cannot reach the edge gateway, and nothing can be downloaded. Everything else continues. Its alerts are missing |
 | Both zone firewalls | The zones cannot reach each other. Calls inside a cluster continue. Logs wait on each node |
-| Keycloak | People who are signed in continue until their session ends. Nobody new can sign in, administrators included. Keep a tested emergency account |
+| Everyday Keycloak | People who are signed in continue until their session ends. Nobody new can sign in to an application. No new device joins the private network, and administrators need it, so they are cut off when their connection ends |
+| Privileged Keycloak, or its directory | Users notice nothing. No administrator can sign in, except through the out-of-band road |
+| midPoint | Nobody new, and no leaver is closed automatically. Everybody keeps working |
+| Suspension controller | The last list stays in force. New suspensions wait, and the alert still reaches a person |
+| Out-of-band road | Nothing else notices. Its silence raises an alert |
 | SPIRE server of one cluster | Works until the certificates end, within 4 hours. New programs get no identity |
 | OpenBao | What runs keeps what it holds. Programs that need a secret do not start, and nothing can be signed or deployed |
 | OPA beside one service | Requests to that service that need a decision are refused |

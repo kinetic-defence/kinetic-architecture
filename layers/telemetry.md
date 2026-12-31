@@ -42,6 +42,11 @@ Tell a person quickly when a layer fails, and make recovery possible.
 |  | [Mattermost](https://mattermost.com/) | Delivers approvals, and Wazuh's alerts, to people | **Mixed, see limits.** Source AGPL-3.0, enterprise parts not open source | Initial |
 |  | [restic](https://restic.net/) | Backups, with one copy that production credentials cannot delete, in a store that only accepts additions | BSD-2-Clause | Added |
 
+Two parts respond to what the others see:
+
+- The **suspension controller** is our own, in Rust, and not written. It reads the alerts and signs the list of suspended identities. It can only take trust away ([ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md)). Until EN16 of the [runway](../arc42/07-runway.md#six-more-enablers), people suspend by hand.
+- **Decoys** look real and open nothing ([ADR-0036](../adr/0036-slow-watch-and-steer-an-intruder-instead-of-only-refusing.md)). False credentials are our own. [OpenCanary](https://github.com/thinkst/opencanary) and [Cowrie](https://github.com/cowrie/cowrie), both under BSD-3-Clause, are candidates for false services. They are used only if a trial shows that they slow an attacker.
+
 The [project list](README.md) explains the columns and why some logos are missing.
 
 **Prometheus** was in the initial selection. ADR-0019 leaves it out, because the Collector and VictoriaMetrics do its work. Its format for metrics stays in use, and so does its sister program Alertmanager.
@@ -104,6 +109,8 @@ None is implemented or tested yet.
 | Perses is down | Nobody sees dashboards. **Alerts still go out** |
 | vmalert, Alertmanager or ntfy is down | Dashboards work, but nobody is warned. The watcher outside the environment notices that alerts have stopped |
 | A backup fails | Alert the same day |
+| The suspension controller stops | The last list stays in force, and no new entry is made. Alerts still go out |
+| The suspension controller is stolen | It can suspend healthy identities, or drop a suspension. It can never give an identity more than it had |
 
 ## Limits
 
@@ -119,6 +126,7 @@ None is implemented or tested yet.
 
 ## Open questions
 
+- Which key signs the list of suspended identities, and where does it live?
 - How long are logs kept, and what personal data do they hold?
 - How long may it take from an attack to a person who knows? See EN6 in the [runway](../arc42/07-runway.md#en6-build-the-road-to-a-person).
 - Is Wazuh needed from the start, or are alert rules enough? With VictoriaLogs as the store, the design works without it.

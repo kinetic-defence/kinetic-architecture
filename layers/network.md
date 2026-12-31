@@ -85,6 +85,7 @@ None is implemented or tested yet.
 | Both OPNsense machines stop | Zones cannot reach each other. Traffic inside a cluster continues |
 | Suricata stops, while it only reports | Traffic continues unchecked. Alert on the silence (TEL-03) |
 | Suricata stops, while it refuses | The traffic chosen for it is refused. Everything else continues |
+| A console of a firewall must be reached | Through the out-of-band road, which stands outside the zones ([ADR-0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md)) |
 | Another firewall is used | Depends on the platform. Record it for each device |
 
 ## Limits

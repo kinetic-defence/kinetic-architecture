@@ -42,32 +42,45 @@ graph TB
 
     1["<div style='font-weight: bold'>User</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Uses the protected<br />applications.</div>"]
     style 1 fill:#162436,stroke:#0f1925,color:#ffffff
+    10["<div style='font-weight: bold'>Sign-in service of the organisation</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Holds the everyday accounts<br />of people.</div>"]
+    style 10 fill:#475569,stroke:#313b49,color:#ffffff
+    11["<div style='font-weight: bold'>List of people</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The organisation's own record<br />of who works there.</div>"]
+    style 11 fill:#475569,stroke:#313b49,color:#ffffff
+    12["<div style='font-weight: bold'>Administrator workstation</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>A Linux computer with an<br />identity in its TPM. Runs a<br />SPIRE agent and Tetragon.</div>"]
+    style 12 fill:#475569,stroke:#313b49,color:#ffffff
+    13["<div style='font-weight: bold'>KINETIC</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Verifies, limits, watches and<br />governs access to the<br />protected workloads.</div>"]
+    style 13 fill:#1d4ed8,stroke:#143697,color:#ffffff
     2["<div style='font-weight: bold'>Engineer</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Proposes changes to policy,<br />network intent and code.</div>"]
     style 2 fill:#162436,stroke:#0f1925,color:#ffffff
     3["<div style='font-weight: bold'>Approver</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Reviews and approves changes.<br />Not the person who proposed<br />them.</div>"]
     style 3 fill:#162436,stroke:#0f1925,color:#ffffff
     4["<div style='font-weight: bold'>Security analyst</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Receives alerts and leads the<br />response.</div>"]
     style 4 fill:#162436,stroke:#0f1925,color:#ffffff
-    5["<div style='font-weight: bold'>Protected workloads</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The applications and data<br />that KINETIC protects.</div>"]
-    style 5 fill:#475569,stroke:#313b49,color:#ffffff
-    6["<div style='font-weight: bold'>Network devices</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Switches, routers and other<br />firewalls that KINETIC<br />configures.</div>"]
+    5["<div style='font-weight: bold'>Named repairer</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>One of two to five people who<br />may use the out-of-band road.</div>"]
+    style 5 fill:#162436,stroke:#0f1925,color:#ffffff
+    6["<div style='font-weight: bold'>Protected workloads</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The applications and data<br />that KINETIC protects.</div>"]
     style 6 fill:#475569,stroke:#313b49,color:#ffffff
-    7["<div style='font-weight: bold'>Cloud platforms</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Networks, security groups and<br />accounts that KINETIC<br />provisions.</div>"]
+    7["<div style='font-weight: bold'>Network devices</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Switches, routers and other<br />firewalls that KINETIC<br />configures.</div>"]
     style 7 fill:#475569,stroke:#313b49,color:#ffffff
-    8["<div style='font-weight: bold'>External services</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Named destinations that<br />workloads may reach.</div>"]
+    8["<div style='font-weight: bold'>Cloud platforms</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Networks, security groups and<br />accounts that KINETIC<br />provisions.</div>"]
     style 8 fill:#475569,stroke:#313b49,color:#ffffff
-    9["<div style='font-weight: bold'>KINETIC</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Verifies, limits, watches and<br />governs access to the<br />protected workloads.</div>"]
-    style 9 fill:#1d4ed8,stroke:#143697,color:#ffffff
+    9["<div style='font-weight: bold'>External services</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Named destinations that<br />workloads may reach.</div>"]
+    style 9 fill:#475569,stroke:#313b49,color:#ffffff
 
-    9-. "<div>Provisions</div><div style='font-size: 70%'>[Cloud APIs]</div>" .->7
-    1-. "<div>Uses applications through</div><div style='font-size: 70%'>[HTTPS]</div>" .->9
-    2-. "<div>Connects through</div><div style='font-size: 70%'>[WireGuard]</div>" .->9
-    3-. "<div>Approves changes in</div><div style='font-size: 70%'>[HTTPS]</div>" .->9
-    9-. "<div>Notifies</div><div style='font-size: 70%'>[HTTPS]</div>" .->4
-    9-. "<div>Passes allowed requests to</div><div style='font-size: 70%'>[HTTP, local]</div>" .->5
-    5-. "<div>Read their own secrets from</div><div style='font-size: 70%'>[HTTPS]</div>" .->9
-    9-. "<div>Forwards allowed traffic to</div><div style='font-size: 70%'>[HTTPS]</div>" .->8
-    9-. "<div>Admits clients on</div><div style='font-size: 70%'>[RADIUS]</div>" .->6
+    6-. "<div>Read their own secrets from</div><div style='font-size: 70%'>[HTTPS]</div>" .->13
+    13-. "<div>Forwards allowed traffic to</div><div style='font-size: 70%'>[HTTPS]</div>" .->9
+    13-. "<div>Admits clients on</div><div style='font-size: 70%'>[RADIUS]</div>" .->7
+    13-. "<div>Provisions</div><div style='font-size: 70%'>[Cloud APIs]</div>" .->8
+    1-. "<div>Uses applications through</div><div style='font-size: 70%'>[HTTPS]</div>" .->13
+    2-. "<div>Works at</div><div style='font-size: 70%'>[Hardware key]</div>" .->12
+    12-. "<div>Connects through</div><div style='font-size: 70%'>[WireGuard]</div>" .->13
+    3-. "<div>Switches on privileged<br />accounts in</div><div style='font-size: 70%'>[LDAPS]</div>" .->13
+    13-. "<div>Forwards sign-ins and changes<br />of accounts to</div><div style='font-size: 70%'>[HTTPS]</div>" .->10
+    13-. "<div>Forwards questions to</div><div style='font-size: 70%'>[HTTPS]</div>" .->11
+    5-. "<div>Connects through</div><div style='font-size: 70%'>[WireGuard, own line]</div>" .->13
+    13-. "<div>Warns by itself, on every<br />touch</div><div style='font-size: 70%'>[Mobile network]</div>" .->4
+    2-. "<div>Changes network intent in</div><div style='font-size: 70%'>[HTTPS]</div>" .->13
+    13-. "<div>Passes allowed requests to</div><div style='font-size: 70%'>[HTTP, local]</div>" .->6
 
   end
 ```
@@ -79,6 +92,9 @@ graph TB
 | Users | Requests, and sign-ins with a passkey | – |
 | Engineers and approvers | Proposed and approved changes | – |
 | Security analyst | Alerts, and what to do about them | – |
+| Named repairers | Consoles, only when the normal road is down | – |
+| Administrator workstations | Proof of the device, and its events | The environment |
+| Sign-in service and list of people | Everyday sign-ins, and who works there | The organisation |
 | Protected workloads | Checked requests in, checked calls out | The application teams |
 | Network devices | Settings in, and a comparison with what is really configured | The environment |
 | Cloud platforms | Networks, security groups and virtual machines | The cloud provider and the environment |

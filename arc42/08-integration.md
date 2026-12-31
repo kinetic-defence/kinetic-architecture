@@ -47,7 +47,7 @@ flowchart LR
     class A,B k
 ```
 
-In the tables, "A → B" means that A opens the connection. "Proof" answers question 3. Question 4 is answered once for all, in [section 6.8](06-runtime-view.md#68-when-a-part-stops).
+In the tables, "A → B" means that A opens the connection. "Proof" answers question 3. Question 4 is answered once for all, in [section 6.9](06-runtime-view.md#69-when-a-part-stops).
 
 | State | Joints | Meaning | What to do |
 | :-- | :-- | :-- | :-- |
@@ -205,7 +205,7 @@ So the form is not the problem, and we can use the new one. The gap is on the ho
 
 ### 2. The signer shares a room with unapproved code
 
-[ADR-0012](../adr/0012-host-git-pipeline-and-registry-with-forgejo.md) has two groups of runners. *Test runners* have no secrets, and *deploy runners* run approved versions only. The model lets the test hosts ask for signatures. That is a secret in all but name.
+[ADR-0012](../adr/0012-host-git-pipeline-and-registry-with-forgejo.md) has two groups of runners. *Test runners* have no secrets, and *deploy runners* run approved versions only. The first model let the test hosts ask for signatures. That is a secret in all but name. The model now shows the third group.
 
 **Answer:** a third group, *release runners*. They build and sign only from the protected branch, on hosts that never saw a proposed change. OpenBao enforces it: the token from Forgejo [names the branch and the workflow](https://forgejo.org/docs/latest/user/actions/security-openid-connect/), and a job of a pull request gets a token that says so. The test confirmed it: only the release workflow on the protected branch got a credential. Another workflow, another branch, a pull request and `pull_request_target` were refused, and a pull request from a fork was offered no token.
 

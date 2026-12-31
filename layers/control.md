@@ -28,9 +28,9 @@ Check every request between services, so that a valid identity can do only what 
 
 | | Project | Purpose here | Licence | Choice |
 | :-: | :-- | :-- | :-- | :-- |
-| <a href="https://www.envoyproxy.io/"><img src="../assets/logos/envoy.svg" alt="Envoy logo" height="32"></a> | [Envoy](https://www.envoyproxy.io/) | Mutual TLS, the service allowlist and token checks, beside a service that is called from another cluster or needs decisions about users. Asks OPA where needed. Configured from Git | Apache-2.0 | Initial |
-| <a href="https://cilium.io/"><img src="../assets/logos/cilium.svg" alt="Cilium logo" height="32"></a> | [Cilium](https://cilium.io/) | Service mesh: listed callers and HTTP rules for calls inside a cluster, through one Envoy on each node ([ADR-0017](../adr/0017-use-cilium-service-mesh-between-services.md)). Also in [Network](network.md) | Apache-2.0 | Added |
-| <a href="https://www.openpolicyagent.org/"><img src="../assets/logos/open-policy-agent.svg" alt="Open Policy Agent (OPA) logo" height="32"></a> | [Open Policy Agent (OPA)](https://www.openpolicyagent.org/) | Decides requests that depend on users or data | Apache-2.0 | Initial |
+| <a href="https://www.envoyproxy.io/"><img src="../assets/logos/envoy.svg" alt="Envoy logo" height="32"></a> | [Envoy](https://www.envoyproxy.io/) | Mutual TLS, the service allowlist and token checks, beside a service that is called from another cluster, or that cannot check its callers by itself. Asks OPA where needed. Configured from Git | Apache-2.0 | Initial |
+| <a href="https://cilium.io/"><img src="../assets/logos/cilium.svg" alt="Cilium logo" height="32"></a> | [Cilium](https://cilium.io/) | Service mesh, as the fallback: listed callers and HTTP rules for calls inside a cluster, through one Envoy on each node ([ADR-0017](../adr/0017-use-cilium-service-mesh-between-services.md)). The called service checks the proof of its caller ([ADR-0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md)). Also in [Network](network.md) | Apache-2.0 | Added |
+| <a href="https://www.openpolicyagent.org/"><img src="../assets/logos/open-policy-agent.svg" alt="Open Policy Agent (OPA) logo" height="32"></a> | [Open Policy Agent (OPA)](https://www.openpolicyagent.org/) | Decides requests that depend on users or data. Refuses suspended identities ([ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md)) | Apache-2.0 | Initial |
 
 The [project list](README.md) explains the columns and why some logos are missing.
 
@@ -54,17 +54,22 @@ None is implemented or tested yet.
 | Failure | Effect and response |
 | :-- | :-- |
 | OPA is down | With `failure_mode_allow: false`, requests are refused. Run OPA locally and monitor it |
+| The list of suspended identities cannot be fetched | OPA keeps the last one. A new copy that never had a list refuses |
+| A caller has no proof | Refused. The service does not go back to Cilium alone |
 | Envoy is down | The service is unreachable. It must not be reachable around the proxy |
 | Cilium's Envoy on a node is down | Calls to ports with HTTP rules should be refused. Not tested: check it before relying on it |
 
 ## Limits
 
 - A plain service allowlist does not need OPA. The rules of Envoy or Cilium are enough.
-- **Calls inside a cluster carry no certificate yet.** Cilium's older mutual authentication is deprecated, and its successor is beta. [ADR-0017](../adr/0017-use-cilium-service-mesh-between-services.md) names the conditions for switching it on.
+- **Calls inside a cluster carry no proof until ADR-0039 is built.** Cilium's older mutual authentication is deprecated, and its successor is beta. The design no longer waits for it.
+- A token works for whoever holds it, for up to three hours. It opens one service only.
+- With mutual TLS between two services, Cilium cannot read HTTP, so the service alone decides about paths.
 - Cilium's HTTP rules match path, method, host and headers. They do not validate a user's token.
 - Cilium now serves this layer and Network, so the two are less independent inside a cluster (R17 in [section 11](../arc42/11-risks-and-technical-debt.md)).
 - The HTTP rules of a port are in Cilium or in Envoy, never in both.
 
 ## Open questions
 
+- How does OPA learn which devices Nautobot lists?
 - Which services need decisions about users or data?

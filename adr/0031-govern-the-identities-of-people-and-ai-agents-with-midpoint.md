@@ -96,7 +96,7 @@ Each identity has one source of truth (INT-01), and each has a human owner.
 - **The connection to the everyday sign-in service** depends on which one the organisation has.
 - **How an agent's token shows for whom it acts.** Keycloak supports this kind of delegation only as a preview. Revoking a token does not revoke one that was exchanged for it, so the suspension list must name both the agent and the person.
 
-**Follows from this decision:** the Intent, Edge and Control layers, the ownership table, sections 3 and 5 to 8, the flow matrix (Platform to the everyday sign-in service, through the outbound proxy), a new risk for midPoint, the runway (after EN4, see the [order](../arc42/07-runway.md#six-more-enablers)), and the C4 model. None of these has been changed yet.
+**Follows from this decision:** the Intent, Edge and Control layers, the ownership table, sections 3 and 5 to 8, the flow matrix (Platform to the everyday sign-in service, through the outbound proxy), a new risk for midPoint, the runway (after EN4, see the [order](../arc42/07-runway.md#six-more-enablers)), and the C4 model. The requirements, principles, layers, sections 3 and 5 to 7, the runway and the C4 model are changed. The joints, the threat model and the risks are not yet.
 
 ## Verification
 

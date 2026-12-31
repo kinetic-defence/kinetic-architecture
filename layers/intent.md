@@ -31,7 +31,8 @@ Hold what should exist, change it only through tests and approval, and report an
 
 | | Project | Purpose here | Licence | Choice |
 | :-: | :-- | :-- | :-- | :-- |
-|  | [Nautobot](https://docs.nautobot.com/) | Source of truth for the network and L4 firewall intent. Reports drift | Apache-2.0, also for the apps Firewall Models, Golden Config and SSoT | Initial |
+|  | [Nautobot](https://docs.nautobot.com/) | Source of truth for the network, devices with their owners, and L4 firewall intent. Reports drift | Apache-2.0, also for the apps Firewall Models, Golden Config and SSoT | Initial |
+|  | [midPoint](https://docs.evolveum.com/midpoint/) | Source of truth for people and AI agents: role, owner and end date. Can close privileged access, and cannot open it ([ADR-0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md)) | EUPL-1.2 | Added |
 | <a href="https://git-scm.com/"><img src="../assets/logos/git.svg" alt="Git logo" height="32"></a> | [Git](https://git-scm.com/) | Source of truth for all other policy | GPL-2.0 | Initial |
 | <a href="https://forgejo.org/"><img src="../assets/logos/forgejo.svg" alt="Forgejo logo" height="32"></a> | [Forgejo](https://forgejo.org/) | Hosts Git, records approvals, runs the pipeline and stores signed artefacts ([ADR-0012](../adr/0012-host-git-pipeline-and-registry-with-forgejo.md)) | GPL-3.0 | Added |
 |  | [GitLab](https://docs.gitlab.com/) | Takes the place of Forgejo where an environment already runs it, under conditions ([ADR-0020](../adr/0020-allow-gitlab-in-place-of-forgejo.md)) | **Mixed, see limits.** Source MIT, enterprise parts not open source | Added, as an alternative |
@@ -45,6 +46,8 @@ Hold what should exist, change it only through tests and approval, and report an
 |  | [Strix](https://github.com/usestrix/strix) | Second autonomous attacker, for applications. Closed range only | Apache-2.0 | Added |
 
 The last four test the other layers, and never run in production ([ADR-0022](../adr/0022-test-every-layer-continuously-in-three-ways.md)).
+
+The runners of Forgejo are in three groups: *test* holds no secret, *release* builds and signs, and *deploy* changes one target ([ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md)).
 
 One part is our own: the **intent exporter**, a small Rust program that turns saved network intent into a pull request. It is designed in [section 5](../arc42/05-building-block-view.md#54-our-own-code-the-intent-exporter) and not written.
 
@@ -63,6 +66,12 @@ The [project list](README.md) explains the columns and why some logos are missin
 | WAF rules, service allowlists, allowed destinations and OPA policy | Git | Flux |
 | Host operating system images | Image definitions in Git | The pipeline builds, OpenTofu creates VMs, Flux upgrades cluster nodes |
 | Workload identities | SPIRE registrations in Git | Flux |
+| People, their roles and end dates | midPoint, fed by the organisation's list of people | midPoint |
+| Privileged accounts | midPoint prepares and closes them | A second person opens them |
+| AI agents, their owners and end dates | midPoint | midPoint, as clients in the everyday Keycloak |
+| Devices of administrators, and their owners | Nautobot | Prepared by hand or by a tool |
+| Who is suspended now | The signed list of the suspension controller. Its end is approved in Git | OPA fetches it |
+| Emergency and out-of-band accounts | None, on purpose. Kept offline and on the island | By hand, by two people |
 | Resilience tests, their targets and time limits | Git | Flux in the test environment, OpenTofu for the closed range |
 
 ## Requirements
@@ -100,6 +109,7 @@ None is implemented yet. INT-15 was [tried in part](../adr/0031-govern-the-ident
 | :-- | :-- |
 | Nautobot is down | Changes stop. **Enforcement continues** |
 | Forgejo or its runners are down | Changes stop. Clusters keep the policy they have. Keep a reviewed emergency procedure |
+| midPoint is down | Nobody new, and no leaver is closed automatically: do it by hand. **Everybody keeps working** |
 | Flux is down in a cluster | Policy stays as it is, but drift is not corrected. Alert on it |
 | A resilience test fails | Treat it as a finding, not as an outage. Restore the layer that was switched off, then repair the one that did not hold |
 | An autonomous attacker leaves its targets | Cut the network of the range and destroy its hosts (INT-12). Find out why the range let it through |
@@ -125,4 +135,3 @@ None is implemented yet. INT-15 was [tried in part](../adr/0031-govern-the-ident
 - Which firewall platforms must Capirca and Batfish support?
 - Does OpenBao accept the sign-in tokens that Forgejo issues ([ADR-0012](../adr/0012-host-git-pipeline-and-registry-with-forgejo.md#verification))? An example was published in August 2026, and we have not repeated it.
 - How do machines outside a cluster check a signature before they start? Flux and Kyverno read ours from Forgejo, and Kairos' own check does not. See [how the parts connect](../arc42/08-integration.md#1-one-signature-has-four-readers).
-- Which runners may request a signature? The model still shows the test runners ([finding 2](../arc42/08-integration.md#2-the-signer-shares-a-room-with-unapproved-code)).

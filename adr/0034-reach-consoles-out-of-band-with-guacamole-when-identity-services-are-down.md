@@ -127,7 +127,7 @@ flowchart LR
 - **Cloud environments** have no console port. Their own emergency accounts need a separate answer.
 - **A fire or a power cut at the site** takes the island as well, unless it has its own power.
 
-**Follows from this decision:** ADR-0015's zones and flow matrix, sections 5 to 8, the Edge layer, joints J43 and the local way in of EN4, a new risk for the second road, and the C4 model. None of these has been changed yet.
+**Follows from this decision:** ADR-0015's zones and flow matrix, sections 5 to 8, the Edge layer, joints J43 and the local way in of EN4, a new risk for the second road, and the C4 model. The requirements, principles, layers, sections 3 and 5 to 7, the runway and the C4 model are changed. The joints, the threat model and the risks are not yet.
 
 ## Verification
 
