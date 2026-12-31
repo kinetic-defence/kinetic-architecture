@@ -171,7 +171,7 @@ Nothing has been built or tested. Before this counts as working, show that:
 9. closing each place alone stops a chain that passes it, and the credentials of one helper change nothing in another place;
 10. each level has been practised once for each kind of identity, with the time written down.
 
-Checks 1 to 5 still have to become numbered requirements.
+As requirements: check 1 is CTL-06, 2 to 4 are CTL-07, and 5 is TEL-10.
 
 ## Sources
 

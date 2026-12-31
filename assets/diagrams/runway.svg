@@ -1,93 +1,130 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
-  <title id="t">The runway: twelve enablers in eight steps</title>
-  <desc id="d">Twelve enablers from left to right. EN1, EN2 and EN3 follow each other. Then two lanes run at the same time: EN4 and EN7 for people and inventory, and EN5, EN6, then EN8 and EN9 for identity, telemetry and calls. Both lanes meet in EN10. EN11 and EN12 follow it.</desc>
-  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
-  <rect x="1" y="1" width="1198" height="598" rx="10" fill="#F6F8FA" stroke="#CBD5E1" stroke-width="2"/>
-  <text x="28" y="40" font-size="23" fill="#162436" font-weight="700">The runway: twelve enablers in eight steps</text>
-  <text x="28" y="65" font-size="15" fill="#475569">Each box ends with a gate of four yes-or-no questions. An arrow means: needs the gate before it.</text>
-  <text x="89" y="100" font-size="14" fill="#0F766E" font-weight="600" text-anchor="middle">Step 1</text>
-  <text x="235" y="100" font-size="14" fill="#0F766E" font-weight="600" text-anchor="middle">Step 2</text>
-  <text x="381" y="100" font-size="14" fill="#0F766E" font-weight="600" text-anchor="middle">Step 3</text>
-  <text x="527" y="100" font-size="14" fill="#0F766E" font-weight="600" text-anchor="middle">Step 4</text>
-  <text x="673" y="100" font-size="14" fill="#0F766E" font-weight="600" text-anchor="middle">Step 5</text>
-  <text x="819" y="100" font-size="14" fill="#0F766E" font-weight="600" text-anchor="middle">Step 6</text>
-  <text x="965" y="100" font-size="14" fill="#0F766E" font-weight="600" text-anchor="middle">Step 7</text>
-  <text x="1111" y="100" font-size="14" fill="#0F766E" font-weight="600" text-anchor="middle">Step 8</text>
-  <rect x="28" y="232" width="122" height="92" rx="6" fill="#162436" stroke="#162436" stroke-width="1.5"/>
-  <text x="89" y="255" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN1</text>
-  <text x="89" y="276" font-size="14" fill="#FFFFFF" text-anchor="middle">Prove</text>
-  <text x="89" y="293" font-size="14" fill="#FFFFFF" text-anchor="middle">the joints</text>
-  <rect x="174" y="232" width="122" height="92" rx="6" fill="#162436" stroke="#162436" stroke-width="1.5"/>
-  <text x="235" y="255" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN2</text>
-  <text x="235" y="276" font-size="14" fill="#FFFFFF" text-anchor="middle">Plant</text>
-  <text x="235" y="293" font-size="14" fill="#FFFFFF" text-anchor="middle">the seed</text>
-  <rect x="320" y="232" width="122" height="92" rx="6" fill="#162436" stroke="#162436" stroke-width="1.5"/>
-  <text x="381" y="255" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN3</text>
-  <text x="381" y="276" font-size="14" fill="#FFFFFF" text-anchor="middle">Hand over</text>
-  <text x="381" y="293" font-size="14" fill="#FFFFFF" text-anchor="middle">to signed</text>
-  <text x="381" y="310" font-size="14" fill="#FFFFFF" text-anchor="middle">delivery</text>
-  <rect x="466" y="120" width="122" height="92" rx="6" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="1.5"/>
-  <text x="527" y="143" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN4</text>
-  <text x="527" y="164" font-size="14" fill="#FFFFFF" text-anchor="middle">Let people in,</text>
-  <text x="527" y="181" font-size="14" fill="#FFFFFF" text-anchor="middle">one way</text>
-  <rect x="612" y="120" width="122" height="92" rx="6" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="1.5"/>
-  <text x="673" y="143" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN7</text>
-  <text x="673" y="164" font-size="14" fill="#FFFFFF" text-anchor="middle">Count</text>
-  <text x="673" y="181" font-size="14" fill="#FFFFFF" text-anchor="middle">the network</text>
-  <rect x="466" y="344" width="122" height="92" rx="6" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="1.5"/>
-  <text x="527" y="367" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN5</text>
-  <text x="527" y="388" font-size="14" fill="#FFFFFF" text-anchor="middle">Give every</text>
-  <text x="527" y="405" font-size="14" fill="#FFFFFF" text-anchor="middle">part an</text>
-  <text x="527" y="422" font-size="14" fill="#FFFFFF" text-anchor="middle">identity</text>
-  <rect x="612" y="344" width="122" height="92" rx="6" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="1.5"/>
-  <text x="673" y="367" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN6</text>
-  <text x="673" y="388" font-size="14" fill="#FFFFFF" text-anchor="middle">Build the</text>
-  <text x="673" y="405" font-size="14" fill="#FFFFFF" text-anchor="middle">road to a</text>
-  <text x="673" y="422" font-size="14" fill="#FFFFFF" text-anchor="middle">person</text>
-  <rect x="758" y="265.6" width="122" height="92" rx="6" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="1.5"/>
-  <text x="819" y="288.6" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN8</text>
-  <text x="819" y="309.6" font-size="14" fill="#FFFFFF" text-anchor="middle">Watch before</text>
-  <text x="819" y="326.6" font-size="14" fill="#FFFFFF" text-anchor="middle">blocking</text>
-  <rect x="758" y="377.6" width="122" height="92" rx="6" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="1.5"/>
-  <text x="819" y="400.6" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN9</text>
-  <text x="819" y="421.6" font-size="14" fill="#FFFFFF" text-anchor="middle">Prove</text>
-  <text x="819" y="438.6" font-size="14" fill="#FFFFFF" text-anchor="middle">every call</text>
-  <rect x="904" y="232" width="122" height="92" rx="6" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="1.5"/>
-  <text x="965" y="255" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN10</text>
-  <text x="965" y="276" font-size="14" fill="#FFFFFF" text-anchor="middle">Refuse by</text>
-  <text x="965" y="293" font-size="14" fill="#FFFFFF" text-anchor="middle">default, zone</text>
-  <text x="965" y="310" font-size="14" fill="#FFFFFF" text-anchor="middle">by zone</text>
-  <rect x="1050" y="120" width="122" height="92" rx="6" fill="#0F766E" stroke="#0F766E" stroke-width="1.5"/>
-  <text x="1111" y="143" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN11</text>
-  <text x="1111" y="164" font-size="14" fill="#FFFFFF" text-anchor="middle">Automate</text>
-  <text x="1111" y="181" font-size="14" fill="#FFFFFF" text-anchor="middle">network</text>
-  <text x="1111" y="198" font-size="14" fill="#FFFFFF" text-anchor="middle">change</text>
-  <rect x="1050" y="344" width="122" height="92" rx="6" fill="#0F766E" stroke="#0F766E" stroke-width="1.5"/>
-  <text x="1111" y="367" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN12</text>
-  <text x="1111" y="388" font-size="14" fill="#FFFFFF" text-anchor="middle">Prove the</text>
-  <text x="1111" y="405" font-size="14" fill="#FFFFFF" text-anchor="middle">second</text>
-  <text x="1111" y="422" font-size="14" fill="#FFFFFF" text-anchor="middle">barrier</text>
-  <path d="M150 278H173" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M296 278H319" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M442 278H453V166H465" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M442 278H453V390H465" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M588 166H611" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M588 390H611" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M734 390H745V311.6H757" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M734 390H745V423.6H757" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M734 166H891V254H903" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M880 311.6H891V288H903" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M880 423.6H891V308H903" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M1026 278H1037V166H1049" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M1026 278H1037V390H1049" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M28 492H1172" stroke="#CBD5E1" stroke-width="1.5"/>
-  <text x="28" y="522" font-size="15" fill="#162436" font-weight="700">What it gives</text>
-  <text x="28" y="548" font-size="14" fill="#0F766E" font-weight="600">Steps 1 to 3</text>
-  <text x="28" y="569" font-size="14.5" fill="#162436">A platform that can be rebuilt</text>
-  <text x="320" y="548" font-size="14" fill="#0F766E" font-weight="600">Steps 4 to 6</text>
-  <text x="320" y="569" font-size="14.5" fill="#162436">A closed entrance, and a person who knows</text>
-  <text x="700" y="548" font-size="14" fill="#0F766E" font-weight="600">Step 7</text>
-  <text x="700" y="569" font-size="14.5" fill="#162436">Intruders are stopped automatically</text>
-  <text x="980" y="548" font-size="14" fill="#0F766E" font-weight="600">Step 8</text>
-  <text x="980" y="569" font-size="14.5" fill="#162436">Proof that it holds</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 790" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="t">The runway: eighteen enablers in eight steps</title>
+  <desc id="d">Eight steps from left to right, in five lanes. Step 1: EN1. Step 2: EN2. Step 3: EN3 and EN13. Step 4: EN14 and EN5. Step 5: EN4 and EN6. Step 6: EN7, EN15, EN9, EN8 and the false credentials of EN18. Step 7: EN17, EN10 and EN16. Step 8: EN11, EN12 and the false services and labyrinth of EN18. Each box names the enablers that it needs. EN1 is now. EN2, EN3, EN13, EN14 and EN4 are next. All others are later.</desc>
+  <rect x="1" y="1" width="1198" height="788" rx="10" fill="#F6F8FA" stroke="#CBD5E1" stroke-width="2"/>
+  <text x="28" y="38" font-size="23" fill="#162436" font-weight="700">The runway: eighteen enablers in eight steps</text>
+  <text x="28" y="62" font-size="15" fill="#475569">Boxes in one column can be built at the same time. Each box names what it needs, and ends with a gate of four yes-or-no questions.</text>
+  <text x="89" y="96" font-size="14" fill="#0F766E" font-weight="600" text-anchor="middle">Step 1</text>
+  <text x="234" y="96" font-size="14" fill="#0F766E" font-weight="600" text-anchor="middle">Step 2</text>
+  <text x="379" y="96" font-size="14" fill="#0F766E" font-weight="600" text-anchor="middle">Step 3</text>
+  <text x="524" y="96" font-size="14" fill="#0F766E" font-weight="600" text-anchor="middle">Step 4</text>
+  <text x="669" y="96" font-size="14" fill="#0F766E" font-weight="600" text-anchor="middle">Step 5</text>
+  <text x="814" y="96" font-size="14" fill="#0F766E" font-weight="600" text-anchor="middle">Step 6</text>
+  <text x="959" y="96" font-size="14" fill="#0F766E" font-weight="600" text-anchor="middle">Step 7</text>
+  <text x="1104" y="96" font-size="14" fill="#0F766E" font-weight="600" text-anchor="middle">Step 8</text>
+  <rect x="12" y="106" width="1176" height="106" rx="6" fill="#E8EEF5"/>
+  <rect x="12" y="218" width="1176" height="106" rx="6" fill="#F6F8FA"/>
+  <rect x="12" y="330" width="1176" height="106" rx="6" fill="#E8EEF5"/>
+  <rect x="12" y="442" width="1176" height="106" rx="6" fill="#F6F8FA"/>
+  <rect x="12" y="554" width="1176" height="106" rx="6" fill="#E8EEF5"/>
+  <text x="457" y="154" font-size="16" fill="#162436" font-weight="700">Platform and network</text>
+  <text x="22" y="266" font-size="16" fill="#162436" font-weight="700">People and devices</text>
+  <text x="22" y="378" font-size="16" fill="#162436" font-weight="700">Programs and calls</text>
+  <text x="22" y="490" font-size="16" fill="#162436" font-weight="700">See and test</text>
+  <text x="22" y="602" font-size="16" fill="#162436" font-weight="700">Respond</text>
+  <rect x="22" y="114" width="134" height="90" rx="6" fill="#0F766E"/>
+  <text x="89" y="133" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN1</text>
+  <text x="89" y="152" font-size="14" fill="#FFFFFF" text-anchor="middle">Prove</text>
+  <text x="89" y="169" font-size="14" fill="#FFFFFF" text-anchor="middle">the joints</text>
+  <text x="89" y="192" font-size="13" fill="#FFFFFF" text-anchor="middle">needs nothing</text>
+  <rect x="167" y="114" width="134" height="90" rx="6" fill="#1D4ED8"/>
+  <text x="234" y="133" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN2</text>
+  <text x="234" y="152" font-size="14" fill="#FFFFFF" text-anchor="middle">Plant</text>
+  <text x="234" y="169" font-size="14" fill="#FFFFFF" text-anchor="middle">the seed</text>
+  <text x="234" y="192" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN1</text>
+  <rect x="312" y="114" width="134" height="90" rx="6" fill="#1D4ED8"/>
+  <text x="379" y="133" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN3</text>
+  <text x="379" y="152" font-size="14" fill="#FFFFFF" text-anchor="middle">Hand over to</text>
+  <text x="379" y="169" font-size="14" fill="#FFFFFF" text-anchor="middle">signed delivery</text>
+  <text x="379" y="192" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN2</text>
+  <rect x="747" y="114" width="134" height="90" rx="6" fill="#475569"/>
+  <text x="814" y="133" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN7</text>
+  <text x="814" y="152" font-size="14" fill="#FFFFFF" text-anchor="middle">Count</text>
+  <text x="814" y="169" font-size="14" fill="#FFFFFF" text-anchor="middle">the network</text>
+  <text x="814" y="192" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN4</text>
+  <rect x="1037" y="114" width="134" height="90" rx="6" fill="#475569"/>
+  <text x="1104" y="133" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN11</text>
+  <text x="1104" y="152" font-size="14" fill="#FFFFFF" text-anchor="middle">Automate</text>
+  <text x="1104" y="169" font-size="14" fill="#FFFFFF" text-anchor="middle">network change</text>
+  <text x="1104" y="192" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN7, 10</text>
+  <rect x="312" y="226" width="134" height="90" rx="6" fill="#1D4ED8"/>
+  <text x="379" y="245" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN13</text>
+  <text x="379" y="264" font-size="14" fill="#FFFFFF" text-anchor="middle">Out-of-band</text>
+  <text x="379" y="281" font-size="14" fill="#FFFFFF" text-anchor="middle">road</text>
+  <text x="379" y="304" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN2</text>
+  <rect x="457" y="226" width="134" height="90" rx="6" fill="#1D4ED8"/>
+  <text x="524" y="245" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN14</text>
+  <text x="524" y="264" font-size="14" fill="#FFFFFF" text-anchor="middle">Privileged</text>
+  <text x="524" y="281" font-size="14" fill="#FFFFFF" text-anchor="middle">directory</text>
+  <text x="524" y="304" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN3</text>
+  <rect x="602" y="226" width="134" height="90" rx="6" fill="#1D4ED8"/>
+  <text x="669" y="245" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN4</text>
+  <text x="669" y="264" font-size="14" fill="#FFFFFF" text-anchor="middle">One way in,</text>
+  <text x="669" y="281" font-size="14" fill="#FFFFFF" text-anchor="middle">three realms</text>
+  <text x="669" y="304" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN3, 13, 14</text>
+  <rect x="747" y="226" width="134" height="90" rx="6" fill="#475569"/>
+  <text x="814" y="245" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN15</text>
+  <text x="814" y="264" font-size="14" fill="#FFFFFF" text-anchor="middle">Govern</text>
+  <text x="814" y="281" font-size="14" fill="#FFFFFF" text-anchor="middle">identities</text>
+  <text x="814" y="304" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN4</text>
+  <rect x="892" y="226" width="134" height="90" rx="6" fill="#475569"/>
+  <text x="959" y="245" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN17</text>
+  <text x="959" y="264" font-size="14" fill="#FFFFFF" text-anchor="middle">Device</text>
+  <text x="959" y="281" font-size="14" fill="#FFFFFF" text-anchor="middle">identity</text>
+  <text x="959" y="304" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN4, 7, 9</text>
+  <rect x="457" y="338" width="134" height="90" rx="6" fill="#475569"/>
+  <text x="524" y="357" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN5</text>
+  <text x="524" y="376" font-size="14" fill="#FFFFFF" text-anchor="middle">Give every</text>
+  <text x="524" y="393" font-size="14" fill="#FFFFFF" text-anchor="middle">part an identity</text>
+  <text x="524" y="416" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN3</text>
+  <rect x="747" y="338" width="134" height="90" rx="6" fill="#475569"/>
+  <text x="814" y="357" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN9</text>
+  <text x="814" y="376" font-size="14" fill="#FFFFFF" text-anchor="middle">Prove</text>
+  <text x="814" y="393" font-size="14" fill="#FFFFFF" text-anchor="middle">every call</text>
+  <text x="814" y="416" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN6</text>
+  <rect x="892" y="338" width="134" height="90" rx="6" fill="#475569"/>
+  <text x="959" y="357" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN10</text>
+  <text x="959" y="376" font-size="14" fill="#FFFFFF" text-anchor="middle">Refuse by</text>
+  <text x="959" y="393" font-size="14" fill="#FFFFFF" text-anchor="middle">default</text>
+  <text x="959" y="416" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN7, 8, 9</text>
+  <rect x="602" y="450" width="134" height="90" rx="6" fill="#475569"/>
+  <text x="669" y="469" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN6</text>
+  <text x="669" y="488" font-size="14" fill="#FFFFFF" text-anchor="middle">Build the road</text>
+  <text x="669" y="505" font-size="14" fill="#FFFFFF" text-anchor="middle">to a person</text>
+  <text x="669" y="528" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN5</text>
+  <rect x="747" y="450" width="134" height="90" rx="6" fill="#475569"/>
+  <text x="814" y="469" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN8</text>
+  <text x="814" y="488" font-size="14" fill="#FFFFFF" text-anchor="middle">Watch before</text>
+  <text x="814" y="505" font-size="14" fill="#FFFFFF" text-anchor="middle">blocking</text>
+  <text x="814" y="528" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN6</text>
+  <rect x="1037" y="450" width="134" height="90" rx="6" fill="#475569"/>
+  <text x="1104" y="469" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN12</text>
+  <text x="1104" y="488" font-size="14" fill="#FFFFFF" text-anchor="middle">Prove the</text>
+  <text x="1104" y="505" font-size="14" fill="#FFFFFF" text-anchor="middle">second barrier</text>
+  <text x="1104" y="528" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN10</text>
+  <rect x="747" y="562" width="134" height="90" rx="6" fill="#475569"/>
+  <text x="814" y="581" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN18</text>
+  <text x="814" y="600" font-size="14" fill="#FFFFFF" text-anchor="middle">Decoys: false</text>
+  <text x="814" y="617" font-size="14" fill="#FFFFFF" text-anchor="middle">credentials</text>
+  <text x="814" y="640" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN6</text>
+  <rect x="892" y="562" width="134" height="90" rx="6" fill="#475569"/>
+  <text x="959" y="581" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN16</text>
+  <text x="959" y="600" font-size="14" fill="#FFFFFF" text-anchor="middle">Suspend and</text>
+  <text x="959" y="617" font-size="14" fill="#FFFFFF" text-anchor="middle">reauthorise</text>
+  <text x="959" y="640" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN8, 9, 15</text>
+  <rect x="1037" y="562" width="134" height="90" rx="6" fill="#475569"/>
+  <text x="1104" y="581" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN18</text>
+  <text x="1104" y="600" font-size="14" fill="#FFFFFF" text-anchor="middle">Decoys: services,</text>
+  <text x="1104" y="617" font-size="14" fill="#FFFFFF" text-anchor="middle">labyrinth</text>
+  <text x="1104" y="640" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN16, trial</text>
+  <path d="M28 686H1172" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="28" y="706" width="16" height="16" rx="3" fill="#0F766E"/>
+  <text x="52" y="719" font-size="15" fill="#162436" font-weight="700">Now</text>
+  <text x="28" y="746" font-size="14" fill="#162436">Settle the design, answer EN1</text>
+  <rect x="320" y="706" width="16" height="16" rx="3" fill="#1D4ED8"/>
+  <text x="344" y="719" font-size="15" fill="#162436" font-weight="700">Next</text>
+  <text x="320" y="746" font-size="14" fill="#162436">A platform that can be rebuilt and repaired, with one way in</text>
+  <rect x="800" y="706" width="16" height="16" rx="3" fill="#475569"/>
+  <text x="824" y="719" font-size="15" fill="#162436" font-weight="700">Later</text>
+  <text x="800" y="746" font-size="14" fill="#162436">A person is told, intruders are stopped, and it is proven</text>
 </svg>

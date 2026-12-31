@@ -51,7 +51,7 @@ flowchart LR
 1. **What is checked:** the signature, that the token is meant for this service, its time, and that the caller is not suspended. The public keys are kept locally, so the check needs no call.
 2. **Then the service decides:** this function, this data. Simple rules are in the service or its Envoy, and OPA is asked when users or data matter.
 3. **For whom:** if the call is made for a person or an AI agent, their own token comes along, issued for *this* service. Both must be allowed. A token that was meant for the first service is not passed on.
-4. **Life of a token: three hours,** and one hour is not enough. When the server stops, a token in use has at least 45% of its life left. Three hours leave about 80 minutes. The same holds for certificates.
+4. **Life of a token: three hours,** and one hour is not enough. When the server stops, a token in use has at least 45% of its life left. Three hours leave about 80 minutes. Certificates keep the four hours of [ADR-0014](0014-one-spiffe-trust-domain-per-environment.md), which leave more.
 5. **No proof, no call.** A service that gets none refuses, and does not go back to Cilium alone.
 6. **Cilium keeps its rules:** listed callers only, and WireGuard between nodes. With mutual TLS it cannot read HTTP, so there the service alone decides about paths.
 7. **Tokens are never logged,** and travel only inside an encrypted connection.
@@ -95,7 +95,7 @@ flowchart LR
 - A stolen token works for up to three hours, from a caller that Cilium allows, until the identity is suspended.
 - The list of the fallback tends to grow. Its end dates must be looked at.
 
-**Follows from this decision:** CTL-01 to CTL-03 and new requirements for the checks below, IDN-02 (three hours), the Control, Identity and Network layers, sections 4 to 8, risk R17 (smaller) and the shared risk of SPIRE (larger), the gates of EN5 and EN9, technical debt about ztunnel, and the C4 model. None of these has been changed yet, so they still describe calls inside a cluster as ADR-0017 did.
+**Follows from this decision:** CTL-01 to CTL-03 and new requirements for the checks below, IDN-02 (three hours for tokens), the Control, Identity and Network layers, sections 4 to 8, risk R17 (smaller) and the shared risk of SPIRE (larger), the gates of EN5 and EN9, technical debt about ztunnel, and the C4 model. The requirements are changed. The rest is not yet, and still describes calls inside a cluster as ADR-0017 did.
 
 ## Verification
 
@@ -108,6 +108,8 @@ Nothing has been built or tested. Before this counts as working, show that:
 5. a person with few rights gets no more through a service with many;
 6. Envoy checks a SPIRE token for a service that cannot;
 7. the list of the fallback is the same as the calls without proof that Hubble and the services see.
+
+As requirements: checks 1, 2, 6 and 7 are CTL-01, 3 is CTL-06, 4 is IDN-08, and 5 is CTL-03.
 
 **Test first:** 4, and whether Keycloak can issue a token for the next service on behalf of the same person. Both can overturn a rule above.
 

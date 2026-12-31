@@ -37,11 +37,14 @@ None is implemented or tested yet.
 | ID | Requirement | How to verify |
 | :-- | :-- | :-- |
 | IDN-01 | Service-to-service calls use SVIDs, not static keys | List the static credentials that remain, with owner and end date |
-| IDN-02 | An SVID expires within a set, short time | Read the lifetime of an issued certificate |
-| IDN-03 | Registrations are code in Git | Compare the server's entries with the repository |
+| IDN-02 | An SVID expires within a set, short time: a certificate within four hours, and a token between services within three ([ADR-0014](../adr/0014-one-spiffe-trust-domain-per-environment.md), [ADR-0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md)) | Read the lifetime of an issued certificate and of a token |
+| IDN-03 | Registrations are code in Git, and an identity without one raises an alert | Compare the server's entries with the repository. Add an entry by hand, and find the alert |
 | IDN-04 | A workload can read only its own secrets | Try to read another workload's path |
 | IDN-05 | The signing key is backed up and its restore is tested | Restore in an isolated environment |
 | IDN-06 | An identity from one environment is refused in another | Call a production service with a test identity |
+| IDN-07 | The identity of a device cannot be copied to another one, and no workload accepts it ([ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)) | Copy the device's files to another computer. Call a workload with a device identity |
+| IDN-08 | The SPIRE server of a cluster can stop for an hour, and no call between services that already talk fails ([ADR-0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md)) | Stop it for an hour under normal traffic |
+| IDN-09 | A program that left its declared role gets no new identity until it was started clean ([ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md)) | Cause a violation, and let its certificate run out |
 
 ## When it fails
 

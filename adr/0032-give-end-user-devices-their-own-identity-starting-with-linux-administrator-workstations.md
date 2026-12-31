@@ -118,7 +118,7 @@ Nothing has been built or tested. Show, in this order, that:
 8. a workstation is installed again and back in use, with the time written down;
 9. the emergency way in works with Nautobot and SPIRE switched off, from a computer whose key is on the island's own list.
 
-Checks 1 to 6 still have to become numbered requirements.
+As requirements: checks 1, 2 and 4 are EDG-16, 3 and 5 are IDN-07, and 6 is EDG-10.
 
 ## Sources
 

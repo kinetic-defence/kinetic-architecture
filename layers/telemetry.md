@@ -89,6 +89,8 @@ None is implemented or tested yet.
 | TEL-07 | Events recorded while the connection to the Telemetry zone is broken arrive afterwards | Break the connection, cause a denial, restore it, and find the denial |
 | TEL-08 | The result of a resilience test comes from the log store, never from the tool that attacked | Report a false success on purpose, and confirm that it is rejected |
 | TEL-09 | Where Telemetry is the only second barrier, an alert reaches a person within a set time. The limit is not set yet | Run the attack in the test environment, and measure until a person confirms the alert |
+| TEL-10 | The suspension controller can only take trust away. Its credentials change nothing in any other system ([ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md)) | Use them directly against SPIRE, Keycloak, NetBird and Git |
+| TEL-11 | The use of a false credential reaches a person within the time of TEL-09 ([ADR-0036](../adr/0036-slow-watch-and-steer-an-intruder-instead-of-only-refusing.md)) | Use one, and measure |
 
 ## When it fails
 

@@ -40,11 +40,14 @@ None is implemented or tested yet.
 
 | ID | Requirement | How to verify |
 | :-- | :-- | :-- |
-| CTL-01 | Every call that crosses a cluster border uses mutual TLS. Calls inside a cluster follow when the conditions in ADR-0017 are met | Connect without a certificate |
-| CTL-02 | A service accepts only listed callers | Call it with a valid identity that is not listed |
-| CTL-03 | User tokens are validated at each service that receives one | Send an expired token |
+| CTL-01 | Every call between services carries a proof from SPIRE of who calls, also inside a cluster, and is refused without one. Exceptions are listed, with an owner and an end date ([ADR-0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md)) | Call without a proof, with an expired one, and with one for another service. Compare the list with the calls that Hubble sees |
+| CTL-02 | A service accepts only listed callers, and gives each only the functions and data that it is entitled to | Call it with a valid identity that is not listed. Then ask for data that a listed caller may not have |
+| CTL-03 | User tokens are validated at each service that receives one, and must be meant for it. The caller and the user must both be allowed | Send an expired token, and one for another service. Reach for more through a service with many rights, as a person with few |
 | CTL-04 | If OPA does not answer, the request is refused | Stop OPA in a test environment |
 | CTL-05 | Policies have automated tests | The pipeline fails on a broken policy |
+| CTL-06 | A suspended identity is refused at its next request, while its token or certificate is still valid. This holds for people, services, AI agents and KINETIC's own parts ([ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md), [ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md)) | Suspend one of each kind, and measure the time until the refusal |
+| CTL-07 | A suspended identity gets trust back only in the way that its level demands, and then has exactly the access that it had before ([ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md)) | At each level, try the way back of a lower one. Run midPoint in between, and confirm that it lifts nothing |
+| CTL-08 | Access needs both an entitlement and a proof ([ADR-0033](../adr/0033-separate-identity-management-from-access-management.md)) | Try a role without a proof, and a proof without a role |
 
 ## When it fails
 

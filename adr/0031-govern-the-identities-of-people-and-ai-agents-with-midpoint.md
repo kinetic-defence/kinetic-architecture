@@ -111,7 +111,7 @@ Only the directory was tried, on throwaway containers ([results](#what-the-test-
 7. midPoint is restored from a backup, and its first run changes nothing;
 8. the emergency account is unknown to midPoint.
 
-Checks 1 to 4 and 6 still have to become numbered requirements.
+As requirements: check 1 is INT-14, 2 is INT-15, 3 is INT-16, 4 is INT-17, and 6 is part of CTL-07.
 
 ### The first test: off, but not on
 

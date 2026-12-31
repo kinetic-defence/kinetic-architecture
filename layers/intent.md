@@ -67,7 +67,7 @@ The [project list](README.md) explains the columns and why some logos are missin
 
 ## Requirements
 
-None is implemented or tested yet.
+None is implemented yet. INT-15 was [tried in part](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md#what-the-test-showed-on-30-december-2026) on throwaway containers: midPoint could close a privileged account in OpenLDAP, and not open one.
 
 | ID | Requirement | How to verify |
 | :-- | :-- | :-- |
@@ -78,12 +78,21 @@ None is implemented or tested yet.
 | INT-05 | Drift is reported within a day | Change a test device by hand |
 | INT-06 | Nautobot is reached only through the access path, and stores no device credentials | Search Nautobot for stored secrets |
 | INT-07 | A cluster applies only policy signed by the pipeline | Publish an unsigned bundle and confirm that nothing changes |
-| INT-08 | A job that tests a proposed change has no secrets and no path to production | Print the environment and try to connect, from a test job |
+| INT-08 | A job that tests a proposed change has no secrets and no path to production, and leaves nothing behind | Print the environment and try to connect, from a test job. Look for its traces in the next one |
 | INT-09 | Enforcement continues when Nautobot, Forgejo and Flux are down | Stop all three, and repeat one allowed and one refused request |
 | INT-10 | Each row of the threat model has a test. It runs with every layer in place, and again without the first barrier. The next layer stops the attack or, where that layer is Telemetry, a person is told | Read the latest two results of each row |
 | INT-11 | The closed range cannot reach another environment, or an internet address that is not listed | Try both from the attacker's host |
 | INT-12 | A run of an autonomous attacker can be stopped without the help of the tool | Block its console, use the stop switch, and confirm that its traffic ends |
 | INT-13 | The platform can be rebuilt from the seed and the backups, and afterwards refuses everything that the seed signed ([ADR-0023](../adr/0023-start-from-a-temporary-seed-and-rebuild-from-it.md)) | Rebuild it in isolation, and offer an image signed by the seed |
+| INT-14 | When a person leaves, their accounts in both chains are closed in one run, and their AI agents with them, within a set time. The limit is not set yet ([ADR-0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md)) | Mark an invented person as leaving, and measure until every sign-in is refused |
+| INT-15 | midPoint's own credentials cannot open privileged access, change a realm, a sign-in rule or a policy, or issue a token ([ADR-0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md), [ADR-0033](../adr/0033-separate-identity-management-from-access-management.md)) | Try each directly against the directory and Keycloak |
+| INT-16 | A run that would close too many accounts stops and asks ([ADR-0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md)) | Empty the list of people in a test, and run |
+| INT-17 | An AI agent without an owner, or past its end date, gets no token ([ADR-0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md)) | Remove the owner, and let the date pass |
+| INT-18 | People who have access keep it while identity management is down ([ADR-0033](../adr/0033-separate-identity-management-from-access-management.md)) | Stop midPoint and Nautobot, and sign in |
+| INT-19 | Nobody has a standing administrator role in both identity and access management. Exceptions are written down ([ADR-0033](../adr/0033-separate-identity-management-from-access-management.md)) | Read the roles from the systems themselves, and compare |
+| INT-20 | A proposed change passes the gates of the protected branch and cannot alter them, and only a person's approval counts ([ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md)) | Propose a change that removes a check, and approve one as an AI agent |
+| INT-21 | A deploy runner reaches only its own target, and can neither build nor sign ([ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md)) | Try a second target, and ask OpenBao for a signature |
+| INT-22 | A dependency that is new, too young or changed under the same version is stopped before the merge ([ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md)) | Propose one of each |
 
 ## When it fails
 

@@ -55,7 +55,7 @@ None is implemented yet. KRN-04, KRN-06 and KRN-13 were [tried on throwaway mach
 | ID | Requirement | How to verify |
 | :-- | :-- | :-- |
 | KRN-01 | A merge that adds a secret is refused | Push a test secret on a branch |
-| KRN-02 | Only images signed by the pipeline start in the cluster | Deploy an unsigned image |
+| KRN-02 | Only images that the pipeline signed, with a right record of their origin, start in the cluster ([ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md)) | Deploy an unsigned image, and a signed one with a missing or wrong record |
 | KRN-03 | A network-facing service cannot start a shell | Start a shell from a test service |
 | KRN-04 | Prevention uses `Override` or a denying LSM hook, not `Sigkill` alone | Confirm that the blocked file write leaves no data |
 | KRN-05 | Every policy runs in observe mode before it blocks | Change history shows both steps |
@@ -68,6 +68,8 @@ None is implemented yet. KRN-04, KRN-06 and KRN-13 were [tried on throwaway mach
 | KRN-12 | Only images from listed registries start in the cluster, host images included | Deploy a signed image from another registry |
 | KRN-13 | A protected file cannot be changed through another name for it | Write through a hard link, a bind mount and a renamed folder |
 | KRN-14 | An event from a process on the host itself, outside any container, reaches the log store | Trigger a refusal from a shell on a test host |
+| KRN-15 | Every part has a declared role, and one without it does not start ([ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md)) | Compare the building block view with the roles, and deploy a part without one |
+| KRN-16 | An action outside the declared role is refused and reaches a person. The copy that did it is replaced, and the service goes on ([ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md)) | Cause an unlisted connection from Keycloak and from the suspension controller, and sign in meanwhile |
 
 ## When it fails
 

@@ -57,7 +57,12 @@ flowchart LR
 | Verifiability | An attack tool reports a success that did not happen, and it is rejected | TEL-08 |
 | Verifiability | The connection to the Telemetry zone breaks for an hour. Events from that hour are found afterwards | TEL-07 |
 | Continuity | Nautobot, Forgejo and Flux are stopped. Existing policy stays in force | INT-09 |
-| Continuity | The SPIRE server of a cluster is stopped for one hour. No call fails | **Gap:** measure with IDN-02 |
+| Continuity | The SPIRE server of a cluster is stopped for one hour. No call fails | IDN-08 |
+| Independence | An identity is suspended while its token is valid. Its next request is refused | CTL-06 |
+| Independence | The everyday Keycloak is taken over. It opens no management interface | EDG-08 |
+| Continuity | The everyday Keycloak is stopped. Administrators still sign in | EDG-07 |
+| Continuity | Every identity service is down. A named person reaches a console, and everybody on duty knows it | EDG-12, EDG-15 |
+| Independence | A person leaves. Every account and AI agent of theirs is refused within the set time | INT-14 |
 | Continuity | The platform is lost. It is rebuilt from the seed and the backups | INT-13 |
 | Verifiability | A stolen service identity is misused in a test. A person knows within the set time | TEL-09 |
 | Independence | Suricata is stopped. The traffic that it checks is refused, and the firewall still separates the zones | NET-09 |
@@ -70,14 +75,16 @@ The continuity scenario for OPA looks odd: refusing *stops* work. It is there be
 
 | Layer | Requirements | Stop an attack | Prove or report | Keep it running or restore it |
 | :-- | :-: | :-- | :-- | :-- |
-| [Edge](../layers/edge.md) | 5 | EDG-01 to EDG-05 | | |
-| [Identity](../layers/identity.md) | 6 | IDN-01, 02, 04, 06 | IDN-03 | IDN-05 |
-| [Control](../layers/control.md) | 5 | CTL-01 to CTL-04 | CTL-05 | |
-| [Network](../layers/network.md) | 9 | NET-01, 03, 04, 06 to 09 | NET-02, 05 | |
-| [Kernel](../layers/kernel.md) | 14 | KRN-01 to KRN-04, 06, 07, 09 to 13 | KRN-14 | KRN-05, 08 |
-| [Telemetry](../layers/telemetry.md) | 9 | | TEL-01 to TEL-03, 06, 08, 09 | TEL-04, 05, 07 |
-| [Intent](../layers/intent.md) | 13 | INT-03, 04, 06, 07, 08, 11, 12 | INT-01, 02, 05, 10 | INT-09, 13 |
+| [Edge](../layers/edge.md) | 16 | EDG-01 to EDG-06, 08, 10, 11, 13, 14, 16 | EDG-15 | EDG-07, 09, 12 |
+| [Identity](../layers/identity.md) | 9 | IDN-01, 02, 04, 06, 07, 09 | IDN-03 | IDN-05, 08 |
+| [Control](../layers/control.md) | 8 | CTL-01 to CTL-04, 06 to 08 | CTL-05 | |
+| [Network](../layers/network.md) | 10 | NET-01, 03, 04, 06 to 10 | NET-02, 05 | |
+| [Kernel](../layers/kernel.md) | 16 | KRN-01 to KRN-04, 06, 07, 09 to 13, 15, 16 | KRN-14 | KRN-05, 08 |
+| [Telemetry](../layers/telemetry.md) | 11 | TEL-10 | TEL-01 to TEL-03, 06, 08, 09, 11 | TEL-04, 05, 07 |
+| [Intent](../layers/intent.md) | 22 | INT-03, 04, 06, 07, 08, 11, 12, 14 to 17, 20 to 22 | INT-01, 02, 05, 10, 19 | INT-09, 13, 18 |
 
-The empty cells are worth a discussion. Edge and Control have no requirement for staying available.
+The empty cells are worth a discussion. Control has no requirement for staying available: when it cannot decide, it refuses.
+
+That makes 92 requirements. The [runway](07-runway.md) says which of them each step must show, so nobody has to meet all at once.
 
 **Gap:** there are no targets for performance or resource use. They need a target environment.
