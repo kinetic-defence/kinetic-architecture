@@ -4,7 +4,9 @@ Date: 2026-12-30
 
 ## Status
 
-Proposed
+Accepted
+
+Amended by [39. Let the called service check the identity of its caller](0039-let-the-called-service-check-the-identity-of-its-caller.md)
 
 ## Context
 
@@ -87,7 +89,7 @@ flowchart LR
 5. **A bearer token works for whoever holds it,** a thief included. So it lives for minutes and is valid for one service only. Where it can be done, the caller also proves that it holds a key, with mutual TLS.
 6. **A data store is a container too.** Each service has an account of its own there.
 
-**This would change an accepted decision.** [ADR-0017](0017-use-cilium-service-mesh-between-services.md) lets Cilium alone check calls inside a cluster. It knows the caller by the labels of its pod, and no proof travels with the call. Three ways lead further:
+**This changes an earlier decision.** [ADR-0017](0017-use-cilium-service-mesh-between-services.md) lets Cilium alone check calls inside a cluster. It knows the caller by the labels of its pod, and no proof travels with the call. Three ways lead further:
 
 | Way | For | Against |
 | :-- | :-- | :-- |
@@ -95,7 +97,7 @@ flowchart LR
 | An Envoy beside every service | No change to the services. Mutual TLS | The maintainer rejected this in [ADR-0013](0013-run-envoy-without-a-service-mesh-first.md) |
 | Wait for mutual TLS in Cilium (ztunnel) | Nothing to build | Beta, with no known date. Proves the caller, and does not decide about functions and data |
 
-We propose the first, beginning with services that hold sensitive data or can change others. When ztunnel meets the conditions of ADR-0017, it adds the proof of a key. ADR-0017 stays as it is until the maintainer accepts this.
+The first is the way to go, beginning with services that hold sensitive data or can change others. [ADR-0039](0039-let-the-called-service-check-the-identity-of-its-caller.md) says how, what changes in ADR-0017, and why a token between services lives for three hours and not for minutes.
 
 ### Verified again and again
 
@@ -156,7 +158,7 @@ Somebody has to check the first proof. "Nothing is trusted" therefore means a sh
 - **Misuse inside the role.** A stolen Keycloak that issues a wrong token does what it always does. Only a second look helps, for example at OPA ([ADR-0033](0033-separate-identity-management-from-access-management.md)).
 - **An attacker in the kernel** can hide from Tetragon and Cilium on that machine.
 
-**Would change if accepted:** principles P2 and P3 (they hold for KINETIC's own parts as well), ADR-0017 (calls inside a cluster), CTL-01 to CTL-03, a page with the roles, the Kernel, Network and Control layers, sections 5 to 8, risk R5, the gates of EN8 and EN10, and the C4 model. None of these has been changed yet.
+**Follows from this decision:** principles P2 and P3 (they hold for KINETIC's own parts as well), ADR-0017 (calls inside a cluster), CTL-01 to CTL-03, a page with the roles, the Kernel, Network and Control layers, sections 5 to 8, risk R5, the gates of EN8 and EN10, and the C4 model. None of these has been changed yet. The principles change once, together with the other decisions on identity.
 
 ## Verification
 
@@ -172,7 +174,7 @@ Nothing has been built or tested. Before this counts as working, show that:
 8. a service that may read one kind of data gets no other, and a person with few rights gets no more through a service with many;
 9. the list of programs on the fallback is complete, compared with the calls that Hubble sees.
 
-Checks 1, 2 and 4 to 8 become numbered requirements if this record is accepted.
+Checks 1, 2 and 4 to 8 still have to become numbered requirements.
 
 ## Sources
 

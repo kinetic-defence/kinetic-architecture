@@ -91,7 +91,7 @@ Each identity has one source of truth (INT-01), and each has a human owner.
 
 **Not solved:**
 
-- **The internal directory is not chosen.** It must be able to enforce rule 2: midPoint may switch off, but not on. OpenLDAP is the first candidate, because its access rules treat *adding* a value and *deleting* one as two separate rights. Whether that is enough is the [first test](#the-first-test-off-but-not-on). If no candidate passes, the choice in this record must be looked at again.
+- **The internal directory is not chosen.** It must be able to enforce rule 2: midPoint may switch off, but not on. OpenLDAP is the first candidate, because its access rules treat *adding* a value and *deleting* one as two separate rights. It [passed the first test](#what-the-test-showed-on-30-december-2026), under conditions. Running it in earnest has not been tried.
 - **The connection to the everyday sign-in service** depends on which one the organisation has.
 - **How an agent's token shows for whom it acts.** Keycloak supports this kind of delegation only as a preview. Revoking a token does not revoke one that was exchanged for it, so the suspension list must name both the agent and the person.
 
@@ -99,7 +99,7 @@ Each identity has one source of truth (INT-01), and each has a human owner.
 
 ## Verification
 
-Nothing has been installed or tested. Before this counts as working, show that:
+Only the directory was tried, on throwaway containers ([results](#what-the-test-showed-on-30-december-2026)). Before this counts as working, show that:
 
 1. a person who is marked as leaving can no longer sign in to either realm, and their agents are refused, within a time that is measured;
 2. midPoint's own credentials cannot switch on a privileged account or add it to a group, tried directly against the directory;
@@ -133,7 +133,31 @@ Then, with the parts together:
 | 8 | A locked person signs in to Keycloak with a hardware key | Refused. **This is the most doubtful one:** the key is checked by Keycloak and not by the directory, so Keycloak may not notice the lock |
 | 9 | midPoint runs its normal comparison with the directory twice | No errors, and no attempt to undo the lock |
 
-**Passed** when all nine are as expected. If 2 to 6 fail, try the next directory: 389 Directory Server is the second candidate, and its access rules have not been read yet. If only 8 fails, the lock must also reach Keycloak, for example through a group that it asks for at each sign-in.
+**Passed** when all nine are as expected. If 2 to 6 fail, try the next directory: 389 Directory Server is the second candidate, and its access rules have not been read yet.
+
+### What the test showed on 30 December 2026
+
+Tried with OpenLDAP 2.6.10, midPoint 4.11.1 and Keycloak 26.8.4 in throwaway containers, with invented accounts. The hardware key was a virtual one in a browser. The test was stopped before step 9 was complete.
+
+**OpenLDAP can let midPoint switch an account off, and not on.** The choice of midPoint does not have to be looked at again for this reason.
+
+| | Result |
+| :-: | :-- |
+| 1 to 3 | **As expected.** Six ways to remove the lock and four ways into a group were refused |
+| 4 | **Failed at first, then passed.** If somebody deletes an account and leaves its name in a group, midPoint can make the account again, and it is back in the group. The directory must clean up its groups by itself (the overlay `refint`). With it, the new account was in no group |
+| 5, 6 | **As expected.** The test used the setting `add_content_acl on`, so that the content of *new* accounts is checked too. Without it was not tried |
+| 7 | **As expected.** The log names who removed the lock |
+| 8 | **The doubt was right.** With default settings, a locked person signed in to Keycloak with the key, and a running session went on. Two ways refuse the sign-in. A *filter* that hides locked accounts works, but Keycloak then forgets the registered key. A *check of the lock in the sign-in flow* also works, and the key stays registered |
+| 9 | **Partly.** midPoint made an account, and two comparisons after a lock from outside gave no error and no attempt to undo it. Not tried: midPoint closing an account by itself, and groups |
+
+**Not shown:** that a person can sign in again with the same key after the lock is removed. The test did not reach a clean answer.
+
+Four rules follow:
+
+1. The directory cleans up its groups, and checks the content of new accounts.
+2. Keycloak checks the lock in its sign-in flow, and does not hide locked accounts.
+3. A lock must also **end running sessions**. The directory cannot do that ([ADR-0029](0029-suspend-a-suspect-identity-until-it-is-reauthorised.md)).
+4. **The directory does not enforce "a second person".** An account that may open access could also open it for itself, and midPoint could lock everybody who may open. So requests need an approval outside the directory, and the root realm needs a way back in.
 
 ## Sources
 

@@ -102,7 +102,7 @@ Two roles matter in this picture. The **enforcement point** stops or passes a re
 
 **In KINETIC:** Cilium and Envoy enforce, and Open Policy Agent (OPA) decides where a rule needs data. See [Control](../layers/control.md).
 
-**It holds for the guards too.** Keycloak answers sign-ins, and that is all it may do. If it suddenly calls somewhere else, it is a suspect like any other. The old saying is "trust, but verify". Zero trust drops the first half: verify, every time ([ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md), proposed).
+**It holds for the guards too.** Keycloak answers sign-ins, and that is all it may do. If it suddenly calls somewhere else, it is a suspect like any other. The old saying is "trust, but verify". Zero trust drops the first half: verify, every time ([ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md)).
 
 **What it does not do:** zero trust is a way to design, not a product. It does not say that people are dishonest.
 

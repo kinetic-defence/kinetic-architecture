@@ -248,7 +248,7 @@ Questions 3 and 4 count before the first run of an autonomous attacker ([ADR-002
 
 ## Proposed: six more enablers
 
-ADRs 0029 to 0034, and 0036 to 0038 are proposed and not accepted. **This section shows where they would fit, so that the order can be judged together with the decisions.** The twelve enablers above stay as they are. The numbers 13 to 18 are names, and not the order.
+ADRs 0029 to 0034, 0036 and 0037 are proposed and not accepted. ADRs 0038 and 0039 are accepted. **This section shows where they would fit, so that the order can be judged together with the decisions.** The twelve enablers above stay as they are. The numbers 13 to 18 are names, and not the order.
 
 ```mermaid
 flowchart LR
@@ -289,7 +289,7 @@ Five doubts can overturn a decision. Each can be tried on throwaway machines, wi
 
 | Question | Decides | If the answer is no |
 | :-- | :-- | :-- |
-| Can a directory let midPoint switch an account off, and refuse to let it switch one on? | [ADR-0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md) | Look again at midPoint for privileged accounts |
+| Can a directory let midPoint switch an account off, and refuse to let it switch one on? **Yes, OpenLDAP can**, [under four rules](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md#what-the-test-showed-on-30-december-2026) | [ADR-0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md) | Look again at midPoint for privileged accounts |
 | Can NetBird be closed for its own passwords? | [ADR-0030](../adr/0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md) | Another product for private access |
 | Can midPoint create the client of an AI agent in Keycloak, without rights over other clients? | [ADR-0033](../adr/0033-separate-identity-management-from-access-management.md) | A small service in between |
 | Can a normal browser show the identity of its device? | [ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md) | A certificate in the TPM, without SPIRE |
@@ -308,11 +308,11 @@ Five doubts can overturn a decision. Each can be tried on throwaway machines, wi
 
 After EN6, question 3 of EN13 is asked again: the same alerts must then also arrive through Alertmanager and ntfy.
 
-**EN4 changes as well:** it brings three realms in place of one, and its question 4 is answered by EN13. [ADR-0033](../adr/0033-separate-identity-management-from-access-management.md) has no enabler of its own. Its checks belong to the gates of EN4 and EN15. Nor has [ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md): its gates for changes belong to EN3, because everything after it is delivered through them, and its check at admission to EN10. The declared roles of [ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md) are watched in EN8 and enforced in EN10.
+**EN4 changes as well:** it brings three realms in place of one, and its question 4 is answered by EN13. [ADR-0033](../adr/0033-separate-identity-management-from-access-management.md) has no enabler of its own. Its checks belong to the gates of EN4 and EN15. Nor has [ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md): its gates for changes belong to EN3, because everything after it is delivered through them, and its check at admission to EN10. The declared roles of [ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md) are watched in EN8 and enforced in EN10. [ADR-0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md) adds to the gates of EN9: a call inside a cluster without a proof is refused by the service. Its question about SPIRE belongs to EN5: can the server stop for an hour?
 
 ### From runway to roadmap
 
-The runway gives the order, and not the dates. For a plan, each enabler becomes one piece of work with an owner, its four questions as the definition of done, and the enablers that it needs as its only dependencies. Dates follow from the team and the budget.
+The runway gives the order, and not the dates. What comes now, next and later is in the [intentional architecture](04-intentional-architecture.md#now-next-later). The tasks are issues in the implementation repositories, and not here. For a plan, each enabler becomes one piece of work with an owner, its four questions as the definition of done, and the enablers that it needs as its only dependencies. Dates follow from the team and the budget.
 
 A gate also judges the *product*. [ADR-0035](../adr/0035-judge-each-product-by-the-capability-that-it-provides.md) proposes that this does not end when the gate opens: each product is judged again at every new version, every three months and every year.
 
