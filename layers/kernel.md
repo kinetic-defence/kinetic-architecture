@@ -18,6 +18,8 @@ sources:
   - "[Hadron: kernel configurations](https://github.com/kairos-io/hadron/tree/93e1721ffebae782649b4ce6fd9ea78adc62aedf/files/kernel)"
   - "[Kairos: SELinux](https://kairos.io/docs/security/selinux/)"
   - "[Kubernetes: kernel security constraints](https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/)"
+  - "[Linux manual: kernel_lockdown](https://man7.org/linux/man-pages/man7/kernel_lockdown.7.html)"
+  - "[Linux: unprivileged_bpf_disabled](https://docs.kernel.org/admin-guide/sysctl/kernel.html#unprivileged-bpf-disabled)"
 date: 2026-12-25
 ---
 
@@ -70,6 +72,7 @@ None is implemented yet. KRN-04, KRN-06 and KRN-13 were [tried on throwaway mach
 | KRN-14 | An event from a process on the host itself, outside any container, reaches the log store | Trigger a refusal from a shell on a test host |
 | KRN-15 | Every part has a declared role, and one without it does not start ([ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md)) | Compare the building block view with the roles, and deploy a part without one |
 | KRN-16 | An action outside the declared role is refused and reaches a person. The copy that did it is replaced, and the service goes on ([ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md)) | Cause an unlisted connection from Keycloak and from the suspension controller, and sign in meanwhile |
+| KRN-17 | On every Linux host, only privileged programs can load eBPF, and root cannot change the running kernel | As a normal user, load an eBPF program. As root, load an unsigned kernel module and write to `/dev/mem`. All three are refused |
 
 ## When it fails
 
@@ -86,6 +89,8 @@ None is implemented yet. KRN-04, KRN-06 and KRN-13 were [tried on throwaway mach
 - Kyverno checks signatures with `ImageValidatingPolicy`. The older `ClusterPolicy` [no longer runs since version 1.20](https://kyverno.io/blog/2026/11/12/announcing-kyverno-release-1.20/).
 - `Sigkill` ends the process, but the call that triggered it may have completed.
 - LSM hooks need `bpf` in `/sys/kernel/security/lsm`.
+- **The lockdown of the kernel has two modes, and KRN-17 needs the milder one.** `integrity` stops root from changing the running kernel. `confidentiality` also stops eBPF programs from [reading kernel memory](https://github.com/torvalds/linux/blob/master/kernel/bpf/helpers.c), and we expect that Tetragon then no longer works. This is not tested.
+- **KRN-17 does not stop root from loading eBPF.** Tetragon itself needs that right. Whoever becomes root can load a program of their own, so Tetragon must also watch for that. No requirement says so yet.
 - A signature proves who built an image, not that it is harmless.
 - A scanner is itself a supply-chain risk. Trivy's releases and GitHub Actions were compromised for some hours in March 2026. Pin it by digest or commit, and give its job no secrets.
 - **An immutable host is not a clean host.** By default Kairos keeps paths such as `/etc/systemd`, `/etc/ssh`, `/root`, `/home` and `/opt` across reboots. Watch them with Tetragon.

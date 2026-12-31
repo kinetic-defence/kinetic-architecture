@@ -110,7 +110,7 @@ Each has a benefit we expect, and four questions. The gate is open when all four
 | 1 | Does a host refuse an upgrade that is not signed? | KRN-06 |
 | 2 | Does the platform cluster apply a signed policy bundle, and ignore an unsigned one? | INT-07 |
 | 3 | Is all traffic between nodes encrypted from the first day? | NET-07 |
-| 4 | Is a change to a running host gone after a reboot, and does a host with a broken image go back by itself? | KRN-07, KRN-08 |
+| 4 | Is a change to a running host gone after a reboot, does a host with a broken image go back by itself, and can root not change the running kernel? | KRN-07, KRN-08, KRN-17 |
 
 New zones refuse everything that is not listed from their first day. They have no old traffic that could break. For the same reason, the outbound proxy starts here, with a short list. Question 1 needs Kyverno, for host images ([ADR-0025](../adr/0025-let-kyverno-check-every-image-that-upgrades-a-cluster-node.md)).
 
