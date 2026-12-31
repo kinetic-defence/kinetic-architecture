@@ -248,7 +248,7 @@ Questions 3 and 4 count before the first run of an autonomous attacker ([ADR-002
 
 ## Proposed: six more enablers
 
-ADRs 0029 to 0034, 0036 and 0037 are proposed and not accepted. ADRs 0038 and 0039 are accepted. **This section shows where they would fit, so that the order can be judged together with the decisions.** The twelve enablers above stay as they are. The numbers 13 to 18 are names, and not the order.
+ADRs 0029 to 0032, 0034, 0036 and 0037 are proposed and not accepted. ADRs 0033, 0038 and 0039 are accepted. **This section shows where they would fit, so that the order can be judged together with the decisions.** The twelve enablers above stay as they are. The numbers 13 to 18 are names, and not the order.
 
 ```mermaid
 flowchart LR

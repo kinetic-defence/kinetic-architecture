@@ -20,7 +20,7 @@ Part of the [solution strategy](04-solution-strategy.md) in the [arc42 documenta
 
 An **intentional architecture** is the part of a design that is decided on purpose, before building. Everything else may grow while people build. This page holds the whole on one page. The [decisions](09-architecture-decisions.md) hold the reasons, and the [runway](07-runway.md) holds the order.
 
-**Status:** proposal. It rests on ADRs 0038 and 0039, which are accepted, and on ADRs 0029 to 0037, which are proposed. If one of those is rejected, this page changes.
+**Status:** proposal. It rests on ADRs 0033, 0038 and 0039, which are accepted, and on ADRs 0029 to 0032 and 0034 to 0037, which are proposed. If one of those is rejected, this page changes.
 
 ## The model in five sentences
 
@@ -52,7 +52,7 @@ The [seven layers](04-solution-strategy.md#42-seven-independent-layers) are the 
 
 | Ability | Must be able to | Products, by [ADR-0035](../adr/0035-judge-each-product-by-the-capability-that-it-provides.md) only candidates until shown | Decided in | Runway |
 | :-- | :-- | :-- | :-- | :-- |
-| **1. Govern** | Say who exists, who owns them, and what they are entitled to | midPoint, a privileged directory, Nautobot, Git | 0002. **Proposed:** 0030, 0031, 0033 | EN7, EN14, EN15 |
+| **1. Govern** | Say who exists, who owns them, and what they are entitled to | midPoint, a privileged directory, Nautobot, Git | 0002, 0033. **Proposed:** 0030, 0031 | EN7, EN14, EN15 |
 | **2. Prove** | Show at each sign-in and each call who it is, and from which device | Keycloak, SPIRE, TPM | 0014. **Proposed:** 0030, 0032 | EN4, EN5, EN17 |
 | **3. Decide and enforce** | Refuse everything outside the role, at several independent places | Envoy, OPA, Cilium, NetBird, OPNsense, Kyverno, Tetragon, SELinux or AppArmor | 0010, 0015 to 0017, 0025, 0026, 0028, 0038, 0039 | EN8 to EN11 |
 | **4. See** | Tell a person in time | OpenTelemetry Collector, VictoriaMetrics, VictoriaLogs, vmalert, Alertmanager, ntfy, Perses, Hubble, Zeek, Suricata | 0018, 0019, 0024, 0027 | EN6, EN8 |
@@ -81,7 +81,7 @@ The order follows the runway. Only one group is worked on at a time. A group is 
 
 | | What | Why here | Finished when |
 | :-- | :-- | :-- | :-- |
-| **Now** | **Settle the design.** Decide ADRs 0033, 0030 and 0037, and conflicts 2 to 4 and 6. **Answer the open questions of EN1** on throwaway machines | Every later part rests on these. An error costs a page now, and a rebuilt platform later | No accepted decision contradicts another. EN1 has four answers, and the questions under ["Test these first"](07-runway.md#test-these-first-as-part-of-en1) have an answer or a date |
+| **Now** | **Settle the design.** Decide ADRs 0030 and 0037, and conflicts 2 to 4 and 6. **Answer the open questions of EN1** on throwaway machines | Every later part rests on these. An error costs a page now, and a rebuilt platform later | No accepted decision contradicts another. EN1 has four answers, and the questions under ["Test these first"](07-runway.md#test-these-first-as-part-of-en1) have an answer or a date |
 | **Next** | EN2, EN3, EN13, EN14, EN4 | A known beginning, signed delivery, a way to repair, and one way in | The platform rebuilds itself, and administrators have one way in and one emergency road |
 | **Later** | EN5 to EN12 and EN15 to EN18, in the order of the runway | They need what comes before | Their gates |
 

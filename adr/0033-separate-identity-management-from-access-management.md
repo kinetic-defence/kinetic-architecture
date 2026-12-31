@@ -4,7 +4,7 @@ Date: 2026-12-30
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
@@ -53,6 +53,8 @@ flowchart LR
 | **Gives it back by** | A new decision about entitlement | Reauthorisation |
 | **When it is down** | Nothing new. Everybody keeps working | Requests are refused |
 
+midPoint, the three realms, suspension and the identity of devices are proposed in ADRs 0029 to 0032, and are not accepted with this record. The division holds whichever product does the work.
+
 ### Rules
 
 1. **Both must say yes.** An entitlement without proof opens nothing, and neither does proof without an entitlement.
@@ -94,7 +96,7 @@ The out-of-band road ([ADR-0034](0034-reach-consoles-out-of-band-with-guacamole-
 - **The clients of AI agents.** midPoint would create them in Keycloak ([ADR-0031](0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md)). The right to manage clients may reach further than rule 4 allows. This must be tested, or go through a small service in between.
 - **The hardware key of a person** is registered in Keycloak, although it belongs to the identity. For privileged accounts a second person must be present.
 
-**Would change if accepted:** principle P2 names the perimeter, a new principle P10 names this separation, and sections 4, 5, 8 and 12 and the layers Identity, Edge, Control and Intent follow. None of these has been changed yet.
+**Follows from this decision:** principle P2 names the perimeter, a new principle P10 names this separation, and sections 4, 5, 8 and 12 and the layers Identity, Edge, Control and Intent follow. None of these has been changed yet. The principles change once, together with those of the other records on identity.
 
 ## Verification
 
@@ -107,7 +109,7 @@ Nothing has been built or tested. Before this counts as working, show that:
 5. a suspended identity is unchanged in midPoint, Git or Nautobot;
 6. no person has a standing administrator role on both sides, read from the systems themselves.
 
-Checks 1 to 4 and 6 become numbered requirements if this record is accepted.
+Checks 1 to 4 and 6 still have to become numbered requirements.
 
 ## Sources
 

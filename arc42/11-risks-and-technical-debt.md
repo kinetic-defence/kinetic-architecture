@@ -61,7 +61,7 @@ Debt is something we know is not right yet, and must pay back.
 - ADRs 0002, 0009, 0012 and 0017 were accepted before the tests that they name were done here.
 - Seven joints between products still need a test before anything is built on them. [How the parts connect](08-integration.md) lists them, and the [runway](07-runway.md) says when.
 - ADRs 0023, 0024 and 0026 to 0028 were accepted from documentation. Neither the seed nor the telemetry road has been tried, nor Perses with vmalert, Alertmanager and ntfy, nor SELinux or AppArmor with Kubernetes, Cilium and Tetragon, nor OPNsense with Suricata.
-- ADRs 0038 and 0039 were accepted from documentation. Whether SPIRE can stop for an hour, and whether Keycloak can issue a token for the next service, is not tested.
+- ADRs 0033, 0038 and 0039 were accepted from documentation. Whether midPoint can create the client of an AI agent in Keycloak, without rights over other clients, is not tested. Whether SPIRE can stop for an hour, and whether Keycloak can issue a token for the next service, is not tested.
 - The layers, requirements, flows and the C4 model still describe calls inside a cluster as ADR-0017 did, before [ADR-0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md) changed it.
 - Calls inside a cluster carry no proof of the caller until ADR-0039 is built.
 - When ztunnel is switched on, its names differ from the ones in ADR-0014, and one of the two must change.
