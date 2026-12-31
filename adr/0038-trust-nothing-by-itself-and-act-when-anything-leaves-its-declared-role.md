@@ -158,7 +158,7 @@ Somebody has to check the first proof. "Nothing is trusted" therefore means a sh
 - **Misuse inside the role.** A stolen Keycloak that issues a wrong token does what it always does. Only a second look helps, for example at OPA ([ADR-0033](0033-separate-identity-management-from-access-management.md)).
 - **An attacker in the kernel** can hide from Tetragon and Cilium on that machine.
 
-**Follows from this decision:** principles P2 and P3 (they hold for KINETIC's own parts as well), ADR-0017 (calls inside a cluster), CTL-01 to CTL-03, a page with the roles, the Kernel, Network and Control layers, sections 5 to 8, risk R5, the gates of EN8 and EN10, and the C4 model. The principles are changed. The rest is not yet.
+**Follows from this decision:** principles P2 and P3 (they hold for KINETIC's own parts as well), ADR-0017 (calls inside a cluster), CTL-01 to CTL-03, a page with the roles, the Kernel, Network and Control layers, sections 5 to 8, risk R5, the gates of EN8 and EN10, and the C4 model. The principles and requirements are changed. The rest is not yet.
 
 ## Verification
 
@@ -174,7 +174,7 @@ Nothing has been built or tested. Before this counts as working, show that:
 8. a service that may read one kind of data gets no other, and a person with few rights gets no more through a service with many;
 9. the list of programs on the fallback is complete, compared with the calls that Hubble sees.
 
-Checks 1, 2 and 4 to 8 still have to become numbered requirements.
+As requirements: check 1 is KRN-15, 2 and 6 are KRN-16, 4 is IDN-03, 5 is IDN-09, 7 is CTL-01, and 8 is CTL-02 and CTL-03.
 
 ## Sources
 

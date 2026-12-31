@@ -143,7 +143,7 @@ Nothing has been built or tested. Before this counts as working, show that:
 8. an account and its key are removed within a day after a person leaves;
 9. Keycloak is started again over this road, with the time written down.
 
-Checks 1 to 7 still have to become numbered requirements.
+As requirements: check 1 is EDG-12, 2 and 3 are EDG-13, 4 and 5 are EDG-14, and 6 and 7 are EDG-15.
 
 ## Sources
 

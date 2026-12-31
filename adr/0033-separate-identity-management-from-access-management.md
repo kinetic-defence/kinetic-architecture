@@ -109,7 +109,7 @@ Nothing has been built or tested. Before this counts as working, show that:
 5. a suspended identity is unchanged in midPoint, Git or Nautobot;
 6. no person has a standing administrator role on both sides, read from the systems themselves.
 
-Checks 1 to 4 and 6 still have to become numbered requirements.
+As requirements: check 1 is EDG-11, 2 is INT-15, 3 is CTL-08, 4 is INT-18, and 6 is INT-19.
 
 ## Sources
 

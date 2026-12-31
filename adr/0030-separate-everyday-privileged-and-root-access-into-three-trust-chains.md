@@ -114,7 +114,7 @@ Nothing has been built or tested. Before this counts as working, show that:
 8. with the everyday Keycloak switched off, administrators still sign in to management interfaces, and with the privileged one switched off, applications still work;
 9. a full administrator of the everyday Keycloak gets no access through the privileged one.
 
-Checks 1 to 3, 6, 8 and 9 still have to become numbered requirements.
+As requirements: checks 1 and 2 are EDG-06, 3 and 8 are EDG-07, 6 is EDG-09, 7 is EDG-02, and 9 is EDG-08.
 
 ## Sources
 

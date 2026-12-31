@@ -127,7 +127,7 @@ One part was tested on throwaway machines: only the release workflow on the prot
 7. a harmful program that passed all gates on purpose is stopped or seen at run time;
 8. an AI agent's approval does not count.
 
-Checks 1 to 5 and 8 still have to become numbered requirements.
+As requirements: checks 1 and 8 are INT-20, 2 is INT-08, 3 is INT-21, 4 is KRN-02, and 5 is INT-22.
 
 ## Sources
 

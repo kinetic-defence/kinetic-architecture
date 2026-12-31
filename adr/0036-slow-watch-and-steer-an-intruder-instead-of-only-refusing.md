@@ -130,7 +130,7 @@ Nothing has been built or tested. Before this counts as working, show that:
 5. while the labyrinth is flooded, an alert from another source still arrives in time;
 6. a business cycle passes with no more than a few alarms from colleagues.
 
-Checks 1 to 3 still have to become numbered requirements.
+As requirements: check 1 is TEL-11, and 2 and 3 are NET-10.
 
 ## Sources
 

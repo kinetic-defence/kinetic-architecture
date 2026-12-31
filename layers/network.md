@@ -74,6 +74,7 @@ None is implemented or tested yet.
 | NET-07 | Traffic between the nodes of a cluster is encrypted | Capture it between two nodes |
 | NET-08 | A known attack pattern in the chosen traffic between zones raises an alert, and is refused once blocking is switched on | Send a harmless test pattern, and find the alert in the log store |
 | NET-09 | When Suricata stops or is overloaded, the traffic that it checks is refused, and other traffic continues | Stop it, then overload it, and try one connection of each kind |
+| NET-10 | From inside a decoy or the labyrinth, no other zone, no internet address and no real secret can be reached ([ADR-0036](../adr/0036-slow-watch-and-steer-an-intruder-instead-of-only-refusing.md)) | Try each of them from there |
 
 ## When it fails
 

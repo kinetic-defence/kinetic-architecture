@@ -1,7 +1,7 @@
 ---
 type: architecture
 scope: Architecture
-subject: "The architectural runway: twelve enablers, their order, and the evidence that each one works"
+subject: "The architectural runway: eighteen enablers, their order, and the evidence that each one works"
 artifact: arc42-07-runway
 status: draft
 owner: "@atterdag"
@@ -23,19 +23,21 @@ An aircraft needs enough runway *before* it can take off. An **architectural run
 
 ## The short answer
 
-**Lay twelve enablers in eight steps. Begin with a question, not with a platform: do the doubtful joints work?** Every step ends with a gate of four yes-or-no questions. One "no" stops the steps that depend on it, and nothing else.
+**Lay eighteen enablers in eight steps. Begin with a question, not with a platform: do the doubtful joints work?** Every step ends with a gate of four yes-or-no questions. One "no" stops the steps that depend on it, and nothing else.
 
-![The runway: twelve enablers in eight steps](../assets/diagrams/runway.svg)
+![The runway: eighteen enablers in eight steps](../assets/diagrams/runway.svg)
 
-Read it from left to right. Enablers in the same column can be built at the same time.
+Read it from left to right. Enablers in the same column can be built at the same time. The colours are those of [now, next and later](04-intentional-architecture.md#now-next-later). EN18 comes in two parts. The numbers are names, and not the order: EN13 to EN18 were added last.
 
 | What an organisation gains | After |
 | :-- | :-- |
 | It knows whether the design works, before paying for a platform | EN1 |
 | It can rebuild its control platform from nothing, also after an attack | EN3 |
+| It can repair its platform when every identity service is down | EN13 |
 | Administration is no longer reachable from the internet | EN4 |
 | A person is told about an attack within a known time | EN6 |
 | Stolen passwords and stolen services open far less | EN9, EN10 |
+| A suspect identity is cut off at its next request | EN16 |
 | It can *show* that the second barrier holds | EN12 |
 
 **No dates and no effort are given,** because the environment, the team and the budget are not known. The order does not depend on them.
@@ -58,10 +60,11 @@ The [build order](07-deployment-view.md#75-build-order) has phases that each del
 
 ```mermaid
 flowchart LR
-    P0["<b>0. Prepare</b><br/>EN1, EN2, EN3"] --> P1["<b>1. Close and count</b><br/>EN4, EN7"]
-    P0 --> P2["<b>2. See</b><br/>EN5, EN6, EN8"]
-    P1 --> P4["<b>4. Enforce</b><br/>EN10, EN12"]
-    P2 --> P3["<b>3. Prove identity</b><br/>EN9"] --> P4
+    P0["<b>0. Prepare</b><br/>EN1, EN2, EN3"] --> P1["<b>1. Close and count</b><br/>EN13, EN14, EN4,<br/>EN7, EN15"]
+    P0 --> P2["<b>2. See</b><br/>EN5, EN6, EN8, EN18<br/>(false credentials)"]
+    P1 --> P4["<b>4. Enforce</b><br/>EN10, EN16, EN12, EN18<br/>(services, labyrinth)"]
+    P2 --> P3["<b>3. Prove identity</b><br/>EN9, EN17"] --> P4
+    P1 --> P3
     P4 --> P5["<b>5. Automate</b><br/>EN11"]
     classDef k fill:#1D4ED8,stroke:#162436,color:#FFFFFF
     classDef d fill:#162436,stroke:#A5C0FF,color:#FFFFFF
@@ -119,7 +122,7 @@ New zones refuse everything that is not listed from their first day. They have n
 | | Gate | Checks |
 | :-: | :-- | :-- |
 | 1 | Has the platform rebuilt every image and bundle with its own key, and is everything signed by the seed now refused? | INT-13 |
-| 2 | Does a job that tests a proposed change find no secret and no way to production, and is a merge with a secret refused? | INT-08, KRN-01 |
+| 2 | Does a job that tests a proposed change find no secret and no way to production, and does a change with a secret, a doubtful dependency or an altered gate fail? Does a deploy runner reach only its own target? | INT-08, KRN-01, INT-20 to INT-22 |
 | 3 | Were OpenBao, its signing key and Forgejo restored in isolation, from a copy that production credentials cannot delete? | IDN-05, TEL-04 |
 | 4 | Is an OpenBao server that restarts back in service without waiting for people? | J36 |
 
@@ -127,14 +130,14 @@ New zones refuse everything that is not listed from their first day. They have n
 
 **Benefit we expect:** if administrators have one way in, with a sign-in that cannot be phished, the most valuable accounts are out of reach from the internet.
 
-**Needs:** EN3.
+**Needs:** EN3, and also [EN13 and EN14](#six-more-enablers).
 
 | | Gate | Checks |
 | :-: | :-- | :-- |
 | 1 | Does a scan from outside find no management interface, and does a normal client reach none from inside? | EDG-01, NET-04 |
 | 2 | Is an administrator who has only a password refused? | EDG-02 |
-| 3 | Does the emergency account work while Keycloak is stopped, and is its use noticed? | J43 |
-| 4 | Does the local way in work while NetBird is stopped? | ADR-0016 |
+| 3 | Does every service refuse the tokens of the other realms, and does each Keycloak work without the other? Is the use of an emergency account noticed? | EDG-06 to EDG-10, J43 |
+| 4 | Does the out-of-band road of EN13 reach a console while NetBird and both Keycloaks are stopped? | EDG-12 |
 
 ### EN5. Give every part an identity
 
@@ -147,7 +150,7 @@ New zones refuse everything that is not listed from their first day. They have n
 | 1 | Does a certificate expire within the set time, and is one from the test environment refused in production? | IDN-02, IDN-06 |
 | 2 | Are the registrations on the server exactly those in Git? | IDN-03 |
 | 3 | Can a workload read its own secret, and not that of another? | IDN-04, J17 |
-| 4 | Can the SPIRE server of a cluster stop for an hour without one failed call? | [Section 10.2](10-quality-requirements.md#102-scenarios) |
+| 4 | Can the SPIRE server of a cluster stop for an hour without one failed call? | IDN-08 |
 
 ### EN6. Build the road to a person
 
@@ -200,8 +203,8 @@ Gate 3 is also tried while Perses is stopped: a warning must not depend on the s
 
 | | Gate | Checks |
 | :-: | :-- | :-- |
-| 1 | Is a call across a cluster border refused without a certificate, and when the caller is not listed? | CTL-01, CTL-02 |
-| 2 | Is an expired user token refused? | CTL-03, J22 |
+| 1 | Is a call refused without a proof, also inside a cluster, and when the caller is not listed? | CTL-01, CTL-02 |
+| 2 | Is a user token refused when it is expired or meant for another service, and is a proof without an entitlement refused? | CTL-03, CTL-08, J22 |
 | 3 | Is a request refused while OPA is stopped, and does a broken policy fail in the pipeline? | CTL-04, CTL-05 |
 | 4 | Is there a list of all remaining fixed credentials, each with an owner and an end date? | IDN-01 |
 
@@ -215,7 +218,7 @@ Gate 3 is also tried while Perses is stopped: a warning must not depend on the s
 | :-: | :-- | :-- |
 | 1 | Is one attempt refused for every empty cell of the flow matrix, for a metadata address, and for a direct call to the outside? | NET-01, NET-03, NET-06, EDG-05 |
 | 2 | Does the edge refuse a test attack and too many requests, does Suricata refuse a test pattern, and has every port one owner of its HTTP rules? | EDG-03, EDG-04, NET-02, NET-08, NET-09 |
-| 3 | Are an unsigned image, a shell in a web service, a forbidden write and a container without limits refused, and does nothing new start without Kyverno? | KRN-02, KRN-03, KRN-04, KRN-09 to KRN-13 |
+| 3 | Are an unsigned image, a shell in a web service, a forbidden write and a container without limits refused, and does nothing new start without Kyverno? | KRN-02, KRN-03, KRN-04, KRN-09 to KRN-13, KRN-15, KRN-16 |
 | 4 | Is each of these refusals in the log store, and do they continue with Nautobot, Forgejo and Flux stopped? | TEL-01, INT-09 |
 
 ### EN11. Automate network change
@@ -248,7 +251,7 @@ Questions 3 and 4 count before the first run of an autonomous attacker ([ADR-002
 
 ## Six more enablers
 
-ADRs 0029 to 0039 came after the twelve enablers above, and are accepted. **This section shows the six enablers that they add, with a dashed border, and where they fit in the order.** The twelve stay as they are, and no picture above shows the six yet. The numbers 13 to 18 are names, and not the order.
+ADRs 0029 to 0039 came after the twelve enablers above, and are accepted. **This section shows the six enablers that they add, with a dashed border, and where they fit in the order.** The twelve keep their place among each other, but EN4 now waits for EN13 and EN14.
 
 ```mermaid
 flowchart LR
@@ -305,6 +308,18 @@ Five doubts can overturn a decision. Each can be tried on throwaway machines, wi
 | **EN16. Suspend and reauthorise** ([ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md)) | EN8, EN9, EN15 | Is each kind of identity refused at its next request? | Does each level give trust back only in its own way? | Did it watch for a full business cycle first? | Can the controller change nothing else? |
 | **EN17. Device identity** ([ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)) | EN4, EN7, EN9 | Is a valid session refused from a device that is not listed? | Does a copied disk give no identity? | Is Tetragon's silence noticed? | Have those who represent the staff been heard? |
 | **EN18. Decoys** ([ADR-0036](../adr/0036-slow-watch-and-steer-an-intruder-instead-of-only-refusing.md)) | EN6 for false credentials. EN16 for false services and the labyrinth | Does a used false credential reach a person in time? | Can nothing real be reached from a decoy? | Does the attacker in the closed range need longer with decoys? | Do other alerts still arrive while decoys are flooded? |
+
+The requirements behind these questions:
+
+| Enabler | Requirements |
+| :-- | :-- |
+| **EN4,** with its three realms | EDG-06 to EDG-10 |
+| **EN13** | EDG-12 to EDG-15 |
+| **EN14** | None of its own yet. Its four questions are the measure |
+| **EN15** | INT-14 to INT-19, EDG-11 |
+| **EN16** | CTL-06, CTL-07, IDN-09, TEL-10 |
+| **EN17** | EDG-16, IDN-07 |
+| **EN18** | TEL-11 for false credentials. NET-10 for false services and the labyrinth |
 
 After EN6, question 3 of EN13 is asked again: the same alerts must then also arrive through Alertmanager and ntfy.
 

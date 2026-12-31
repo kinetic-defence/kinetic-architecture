@@ -44,6 +44,17 @@ None is implemented yet. EDG-03 was [tried on throwaway machines](../arc42/08-in
 | EDG-03 | The WAF blocks, not only logs | Send a harmless test request that matches a rule |
 | EDG-04 | Sign-in and costly endpoints have rate limits | Exceed the limit with a test client |
 | EDG-05 | Outbound traffic goes only to named destinations | Request a destination that is not listed |
+| EDG-06 | A service accepts tokens of one realm only ([ADR-0030](../adr/0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md)) | Offer an everyday token to every management interface, and a privileged one to an application. Then try a management interface from a device that joined with an everyday account |
+| EDG-07 | Each of the two Keycloaks works while the other, and the sources of its accounts, are switched off ([ADR-0030](../adr/0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md)) | Stop one side at a time, and sign in on the other |
+| EDG-08 | A full administrator of the everyday Keycloak gets no access through the privileged one ([ADR-0030](../adr/0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md)) | Try it with that account |
+| EDG-09 | The emergency account of each Keycloak works without any source of accounts, and its use raises an alert ([ADR-0030](../adr/0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md)) | Switch the sources off, and sign in with it |
+| EDG-10 | The privileged realm accepts only listed models of hardware keys ([ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)) | Try to register a virtual security key |
+| EDG-11 | An account that is made directly in Keycloak opens nothing, and raises an alert ([ADR-0033](../adr/0033-separate-identity-management-from-access-management.md)) | Make one, and sign in with it |
+| EDG-12 | A named person reaches a console from outside while every identity service, Nautobot and Telemetry are switched off ([ADR-0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md)) | Switch them off, and do it |
+| EDG-13 | The out-of-band road cannot be seen from the internet, and refuses anybody who lacks one of the three proofs ([ADR-0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md)) | Scan from outside. Then leave out the key, the password and the code, one at a time |
+| EDG-14 | The out-of-band island holds no password of a console, reaches only listed consoles and the receivers of its events, and cannot be reached from any zone ([ADR-0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md)) | Search its database and settings, and try connections in both directions |
+| EDG-15 | Each connection, sign-in attempt and silence of the island reaches a phone within a minute, over two separate roads, and is repeated until a person confirms ([ADR-0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md)) | Cause each of them, also with Telemetry switched off and with a silence set in Alertmanager |
+| EDG-16 | A management interface accepts a person only together with a listed device that belongs to them ([ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)) | Use a valid session from an unlisted device, from somebody else's, and from a suspended one |
 
 ## When it fails
 
