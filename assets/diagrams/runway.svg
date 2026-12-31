@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 790" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
   <title id="t">The runway: eighteen enablers in eight steps</title>
-  <desc id="d">Eight steps from left to right, in five lanes. Step 1: EN1. Step 2: EN2. Step 3: EN3 and EN13. Step 4: EN14 and EN5. Step 5: EN4 and EN6. Step 6: EN7, EN15, EN9, EN8 and the false credentials of EN18. Step 7: EN17, EN10 and EN16. Step 8: EN11, EN12 and the false services and labyrinth of EN18. Each box names the enablers that it needs. EN1 is now. EN2, EN3, EN13, EN14 and EN4 are next. All others are later.</desc>
+  <desc id="d">Eight steps from left to right, in five lanes. Step 1: EN1. Step 2: EN2. Step 3: EN3 and EN13. Step 4: EN14 and EN5. Step 5: EN4 and EN6. Step 6: EN7, EN15, EN9, EN8 and the false credentials of EN18. Step 7: EN17, EN10 and EN16. Step 8: EN11, EN12 and the false services and labyrinth of EN18. Each box names the enablers that it needs. EN1 is now. EN2, EN3, EN13, EN14, EN5 and EN4 are next. All others are later.</desc>
   <rect x="1" y="1" width="1198" height="788" rx="10" fill="#F6F8FA" stroke="#CBD5E1" stroke-width="2"/>
   <text x="28" y="38" font-size="23" fill="#162436" font-weight="700">The runway: eighteen enablers in eight steps</text>
   <text x="28" y="62" font-size="15" fill="#475569">Boxes in one column can be built at the same time. Each box names what it needs, and ends with a gate of four yes-or-no questions.</text>
@@ -61,7 +61,7 @@
   <text x="669" y="245" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN4</text>
   <text x="669" y="264" font-size="14" fill="#FFFFFF" text-anchor="middle">One way in,</text>
   <text x="669" y="281" font-size="14" fill="#FFFFFF" text-anchor="middle">three realms</text>
-  <text x="669" y="304" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN3, 13, 14</text>
+  <text x="669" y="304" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN3, 5, 13, 14</text>
   <rect x="747" y="226" width="134" height="90" rx="6" fill="#475569"/>
   <text x="814" y="245" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN15</text>
   <text x="814" y="264" font-size="14" fill="#FFFFFF" text-anchor="middle">Govern</text>
@@ -72,7 +72,7 @@
   <text x="959" y="264" font-size="14" fill="#FFFFFF" text-anchor="middle">Device</text>
   <text x="959" y="281" font-size="14" fill="#FFFFFF" text-anchor="middle">identity</text>
   <text x="959" y="304" font-size="13" fill="#FFFFFF" text-anchor="middle">needs EN4, 7, 9</text>
-  <rect x="457" y="338" width="134" height="90" rx="6" fill="#475569"/>
+  <rect x="457" y="338" width="134" height="90" rx="6" fill="#1D4ED8"/>
   <text x="524" y="357" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">EN5</text>
   <text x="524" y="376" font-size="14" fill="#FFFFFF" text-anchor="middle">Give every</text>
   <text x="524" y="393" font-size="14" fill="#FFFFFF" text-anchor="middle">part an identity</text>
