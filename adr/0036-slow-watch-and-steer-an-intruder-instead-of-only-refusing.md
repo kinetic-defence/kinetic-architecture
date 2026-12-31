@@ -117,7 +117,7 @@ Both products are written in Python, and are used as they are. [ADR-0035](0035-j
 - **How well decoys hold AI agents.** Many agents work side by side, so a delay for one is not a delay for all. We found no measurement. The closed range must show it.
 - **Colleagues who touch a decoy by mistake.** They are asked, and not accused. Recording people needs legal advice first.
 
-**Follows from this decision:** principles in section 4 (P11: *buy time, and stay in control*), sections 1, 5, 6 and 8, the Telemetry and Network layers, the threat model with the four times, ADR-0022's tests, and the C4 model. The requirements, principles, layers, sections 3 and 5 to 7, the runway and the C4 model are changed. The joints, the threat model and the risks are not yet, nor are the tests of ADR-0022.
+**Follows from this decision:** principles in section 4 (P11: *buy time, and stay in control*), sections 1, 5, 6 and 8, the Telemetry and Network layers, the threat model with the four times, ADR-0022's tests, and the C4 model. The requirements, principles, layers, sections 3 and 5 to 8, risks, the runway and the C4 model are changed. The tests of ADR-0022 are not yet.
 
 ## Verification
 

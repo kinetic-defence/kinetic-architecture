@@ -81,7 +81,7 @@ The order follows the runway. Only one group is worked on at a time. A group is 
 
 | | What | Why here | Finished when |
 | :-- | :-- | :-- | :-- |
-| **Now** | **Settle the design.** The decisions are made. The requirements, layers, flows and the C4 model follow them. The joints, the threat model and the risks must still do so. **Answer the open questions of EN1** on throwaway machines | Every later part rests on these. An error costs a page now, and a rebuilt platform later | No accepted decision contradicts another, and all documents show the same design. EN1 has four answers, and the questions under ["Test these first"](07-runway.md#test-these-first-as-part-of-en1) have an answer or a date |
+| **Now** | **Settle the design.** The decisions are made. The requirements, layers, flows, joints, threats, risks and the C4 model follow them. [Four roads](08-integration.md#9-the-new-parts-leave-four-roads-open) of the new parts are still open. **Answer the open questions of EN1** on throwaway machines | Every later part rests on these. An error costs a page now, and a rebuilt platform later | No accepted decision contradicts another, and all documents show the same design. EN1 has four answers, and the questions under ["Test these first"](07-runway.md#test-these-first-as-part-of-en1) have an answer or a date |
 | **Next** | EN2, EN3, EN13, EN14, EN4 | A known beginning, signed delivery, a way to repair, and one way in | The platform rebuilds itself, and administrators have one way in and one emergency road |
 | **Later** | EN5 to EN12 and EN15 to EN18, in the order of the runway | They need what comes before | Their gates |
 

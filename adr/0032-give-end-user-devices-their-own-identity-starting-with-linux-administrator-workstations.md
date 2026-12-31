@@ -102,7 +102,7 @@ It could replace a separate key in the *everyday* realm. Today it is pre-alpha, 
 - **Windows and macOS.** Section 3 lists Windows as not covered yet, and this record does not change that. Linux Hello is for Linux only, and the Tetragon set-up described here is too.
 - **Everyday devices and phones.** They keep access to applications only, as in ADR-0030.
 
-**Follows from this decision:** sections 2, 3 and 5 to 8, the Kernel, Identity and Edge layers, the ownership table, the runway (after EN4, EN7 and EN9), and the C4 model. The requirements, principles, layers, sections 3 and 5 to 7, the runway and the C4 model are changed. The joints, the threat model and the risks are not yet, nor is section 2.
+**Follows from this decision:** sections 2, 3 and 5 to 8, the Kernel, Identity and Edge layers, the ownership table, the runway (after EN4, EN7 and EN9), and the C4 model. The requirements, principles, layers, sections 3 and 5 to 8, risks, the runway and the C4 model are changed. Section 2 is not yet.
 
 ## Verification
 

@@ -243,7 +243,7 @@ Gate 3 is also tried while Perses is stopped: a warning must not depend on the s
 | | Gate | Checks |
 | :-: | :-- | :-- |
 | 1 | Does each row of the threat model hold with its first barrier switched off? | INT-10 |
-| 2 | In the three rows where a person is the second barrier, was the person told within the set time? | TEL-09 |
+| 2 | In the two rows where only a person is the second barrier, was the person told within the set time? | TEL-09 |
 | 3 | Is the closed range unable to reach another environment or an unlisted address? | INT-11 |
 | 4 | Can a run of the autonomous attacker be stopped without the help of the tool? | INT-12 |
 
@@ -288,7 +288,7 @@ EN10 to EN12 follow as before, and are left out here.
 
 ### Test these first, as part of EN1
 
-Five doubts can overturn a decision. Each can be tried on throwaway machines, without the rest of the platform.
+Five doubts can overturn a decision. Each can be tried on throwaway machines, without the rest of the platform. The other doubtful joints wait for [their own step](08-integration.md#when-to-test-the-doubtful-joints).
 
 | Question | Decides | If the answer is no |
 | :-- | :-- | :-- |
