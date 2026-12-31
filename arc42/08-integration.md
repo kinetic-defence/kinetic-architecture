@@ -33,7 +33,7 @@ A **joint** is a place where one product must understand another. Most products 
 2. **Eight parts wait for each other.** None of them can be the first to start. A temporary *seed* solves it ([ADR-0023](../adr/0023-start-from-a-temporary-seed-and-rebuild-from-it.md)).
 3. **The Telemetry zone cannot fetch a certificate** under its own rules, so it gets one when its machines are created ([ADR-0024](../adr/0024-put-envoy-on-the-telemetry-road.md)).
 4. **Little code of our own is needed:** the intent exporter, a client for Batfish, and the suspension controller. Two more are possible: one to judge test results, and one between midPoint and Keycloak.
-5. **Four roads of the new parts are still open** ([finding 9](#9-the-new-parts-leave-four-roads-open)). One needs a clearer rule in ADR-0032.
+5. **Three roads of the new parts are still open** ([finding 9](#9-the-new-parts-leave-three-roads-open)).
 
 ## How to read a joint
 
@@ -135,7 +135,7 @@ The layer on the left opens the connection to the layer at the top. Two lines ar
 | J34 | Alertmanager → ntfy | Alerts | Token that may only write | Webhook. [ntfy has a template for Alertmanager](https://docs.ntfy.sh/publish/#pre-defined-templates) | Configure |
 | J51 | ntfy → Outbound proxy | A call that wakes an iPhone, without the text of the alert | None: the outbound proxy lets only ntfy.sh through | [Documented by ntfy](https://docs.ntfy.sh/config/#ios-instant-notifications). Not needed for Android | Configure |
 | J35 | Telemetry gateway → Wazuh | Security events | Same machine | JSON file. [Wazuh 5 needs new decoders](https://documentation.wazuh.com/current/release-notes/release-5-0-0.html). Optional | **Test first** |
-| J62 | Administrator's computer → Telemetry gateway | Events of Tetragon | Identity of the device | Through private access. ADR-0032 does not yet let this entrance accept that identity. See [finding 9](#9-the-new-parts-leave-four-roads-open) | **Test first** |
+| J62 | Administrator's computer → Telemetry gateway | Events of Tetragon | Identity of the device | Through private access. The entrance knows each device by name, and its keys are placed there (ADR-0032). How they are renewed when SPIRE changes its key is not tried | **Test first** |
 | J63 | Suspension controller, decoys → Collector | Suspensions, each touch of a decoy | Same machine | JSON file | Configure |
 | J36 | OpenBao → Backup store | Encrypted copies | Add-only account | Snapshot, then restic | Configure |
 | J37 | Nautobot, Forgejo, midPoint, both Keycloaks, the directory → Backup store | Copies | Add-only account | Export, then restic. The C4 model shows only the first two | Configure |
@@ -228,7 +228,7 @@ Nine findings. The first four can stop the work, so they come first.
 | 6 | A cluster cannot prove itself with Kubernetes | The root must reach into every cluster | TPM, or a placed certificate |
 | 7 | The web firewall needs a trial | A slow or unstable entrance | Tested. Repeat with real traffic |
 | 8 | Four flows are missing from the flow matrix | Default deny blocks our own design | Three added, one refused |
-| 9 | The new parts leave four roads open | Work starts without an answer | Decide before EN9, EN14 and EN17 |
+| 9 | The new parts leave three roads open | Work starts without an answer | Decide before EN9, EN14 and EN17 |
 
 EN1 and EN3 are steps of the [runway](07-runway.md).
 
@@ -335,13 +335,12 @@ We compared the joints with the [flow matrix](07-deployment-view.md#73-who-may-t
 
 The C4 model shows J17, J22 and the road of J30 with its two Envoys.
 
-### 9. The new parts leave four roads open
+### 9. The new parts leave three roads open
 
-ADRs 0029 to 0039 say what must happen. Joining the parts showed four places where they do not say how.
+ADRs 0029 to 0039 say what must happen. Joining the parts showed three places where they do not say how.
 
 | Road | What is open | Suggestion |
 | :-- | :-- | :-- |
-| J62. Events of an administrator's computer → Telemetry | ADR-0032 contradicts itself. Its rule 2 lets only the management entrance accept the identity of a device, and its rule 6 sends events to Telemetry with that identity | Rule 2 names the entrance of Telemetry too, for sending events only. That zone cannot fetch keys (finding 3), so the public keys are placed there |
 | J78. A second person → Directory | The directory speaks LDAP, and the management entrance carries web requests. No tool is chosen to open an account | A small web page, or an existing one, behind the management entrance. It must use the rights of the person and have none of its own |
 | J71. Nautobot → OPA | How OPA learns which devices are listed, and whose they are | Through Git and Flux, like all other policy. A new device then waits for an approval |
 | J61. A service → Keycloak | A token for the next service needs a request that the [flow matrix](07-deployment-view.md#73-who-may-talk-to-whom) does not name | Test first, then add the flow |

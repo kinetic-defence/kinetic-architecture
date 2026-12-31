@@ -54,11 +54,11 @@ flowchart LR
 ### Rules
 
 1. **Nautobot lists the devices, and each has an owner.** OPA refuses a device that is not listed, or that is used by somebody else. This is the division of [ADR-0033](0033-separate-identity-management-from-access-management.md).
-2. **Devices have a trust domain of their own.** This adds to [ADR-0014](0014-one-spiffe-trust-domain-per-environment.md). Only the entrance to the management interfaces accepts it, and no workload does.
+2. **Devices have a trust domain of their own.** This adds to [ADR-0014](0014-one-spiffe-trust-domain-per-environment.md). Only two entrances accept it, and no workload does. The **management entrance** lets a person through with it. The **entrance of Telemetry** takes events from it and nothing else: whoever holds the identity can write events there, and can read, change or open nothing.
 3. **Both identities must be good.** Person and device are suspended and reauthorised separately.
 4. **Tetragon is one source, never two.** ADR-0029 asks for two different sources, so the second must come from outside the device, for example Envoy. A device that falls silent raises an alert.
 5. **Tetragon watches a short, published list of events:** changes to the SPIRE agent, to Tetragon and to the confinement of programs, and programs that read keys. It does not record what a person types, reads or visits. It reports first, and refuses only after a full business cycle.
-6. **Events travel like all others,** through an Envoy at the zone border ([ADR-0024](0024-put-envoy-on-the-telemetry-road.md)), and carry the identity of the device.
+6. **Events travel like all others,** through an Envoy at the zone border ([ADR-0024](0024-put-envoy-on-the-telemetry-road.md)), and carry the identity of the device. The entrance of Telemetry has the devices on its list of names, beside the Collectors. It cannot fetch the public keys that check them, so they are placed there with its own certificate. Events of a *suspended* device are still accepted, because then they matter most.
 7. **A workstation can be installed again at any time,** from a signed image. Nothing is kept only there.
 8. **Linux Hello stays out of the privileged realm.** Websites see it as a security key, although it lives inside the computer. Keycloak must therefore ask for attestation there, and accept only listed key models (*Acceptable AAGUIDs*).
 
@@ -98,6 +98,7 @@ It could replace a separate key in the *everyday* realm. Today it is pre-alpha, 
 
 - **How a browser shows the device identity.** SPIRE gives it to programs, not to browsers. The likely answer is a small Envoy on the device, which adds it. How the entrance then joins device and person safely is open, and is the first thing to test.
 - **Malware in the person's own session** can use both identities while the person works. A key that cannot be copied keeps the attacker on that device. Harmful changes still need a second person in Git.
+- **When SPIRE changes its signing key,** the entrance of Telemetry needs the new public key before devices use it. How often that happens, and who places the key, is open.
 - **SSH** and other access without HTTP.
 - **Windows and macOS.** Section 3 lists Windows as not covered yet, and this record does not change that. Linux Hello is for Linux only, and the Tetragon set-up described here is too.
 - **Everyday devices and phones.** They keep access to applications only, as in ADR-0030.
@@ -112,7 +113,7 @@ Nothing has been built or tested. Show, in this order, that:
 2. the same person with a valid session is refused from a device that is not listed, and from one that belongs to somebody else;
 3. the device's files, copied to another computer, give no identity there;
 4. a suspended device is refused while its owner can work from another one;
-5. a device identity is refused by a workload;
+5. a device identity is refused by a workload, and at the entrance of Telemetry it can send events and do nothing else;
 6. a virtual security key cannot be registered in the privileged realm;
 7. stopping Tetragon as root raises an alert within a time that is measured;
 8. a workstation is installed again and back in use, with the time written down;
