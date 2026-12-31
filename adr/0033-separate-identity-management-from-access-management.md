@@ -53,7 +53,7 @@ flowchart LR
 | **Gives it back by** | A new decision about entitlement | Reauthorisation |
 | **When it is down** | Nothing new. Everybody keeps working | Requests are refused |
 
-midPoint, the three realms, suspension and the identity of devices are proposed in ADRs 0029 to 0032, and are not accepted with this record. The division holds whichever product does the work.
+midPoint, suspension and the identity of devices are proposed in ADRs 0029, 0031 and 0032, and are not accepted with this record. The division holds whichever product does the work.
 
 ### Rules
 

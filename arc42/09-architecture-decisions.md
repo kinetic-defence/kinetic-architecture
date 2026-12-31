@@ -52,11 +52,11 @@ Each important decision has an **architecture decision record** (ADR): a short n
 | [0027](../adr/0027-show-telemetry-with-perses-and-alert-with-vmalert.md) | Show telemetry with Perses, and raise alerts with vmalert and Alertmanager | Accepted |
 | [0028](../adr/0028-guard-the-zone-borders-with-opnsense-and-suricata.md) | Guard the zone borders with OPNsense, and look for known attacks there with Suricata | Accepted |
 | [0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md) | Suspend a suspect identity until it is reauthorised | Proposed |
-| [0030](../adr/0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md) | Separate everyday, privileged and root access into three trust chains | Proposed |
+| [0030](../adr/0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md) | Separate everyday, privileged and root access into three trust chains | Accepted |
 | [0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md) | Govern the identities of people and AI agents with midPoint | Proposed |
 | [0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md) | Give end-user devices their own identity, starting with Linux administrator workstations | Proposed |
 | [0033](../adr/0033-separate-identity-management-from-access-management.md) | Separate identity management from access management | Accepted |
-| [0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md) | Reach consoles out of band with Guacamole when identity services are down | Proposed |
+| [0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md) | Reach consoles out of band with Guacamole when identity services are down | Accepted |
 | [0035](../adr/0035-judge-each-product-by-the-capability-that-it-provides.md) | Judge each product by the capability that it provides | Proposed |
 | [0036](../adr/0036-slow-watch-and-steer-an-intruder-instead-of-only-refusing.md) | Slow, watch and steer an intruder instead of only refusing | Proposed |
 | [0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md) | Treat every change as hostile until it has passed the gates | Proposed |
@@ -116,7 +116,7 @@ flowchart BT
     A29 --> A14
     A29 --> A16
     A29 --> A7
-    A30["0030 proposed<br/>Three trust chains"] --> A1
+    A30["0030<br/>Three trust chains"] --> A1
     A30 --> A15
     A30 --> A14
     A31["0031 proposed<br/>midPoint"] --> A30
@@ -132,7 +132,7 @@ flowchart BT
     A32 --> A29
     A32 --> A14
     A32 --> A24
-    A34["0034 proposed<br/>Guacamole,<br/>out of band"] --> A15
+    A34["0034<br/>Guacamole,<br/>out of band"] --> A15
     A34 --> A16
     A34 --> A30
     A34 --> A33
@@ -158,17 +158,17 @@ flowchart BT
     A33 --> A38
     A29 --> A38
     classDef p fill:#475569,stroke:#A5C0FF,color:#FFFFFF,stroke-dasharray:5 4
-    class A29,A30,A31,A32,A34,A35,A36,A37 p
+    class A29,A31,A32,A35,A36,A37 p
     classDef k fill:#1D4ED8,stroke:#162436,color:#FFFFFF
     classDef n fill:#475569,stroke:#162436,color:#FFFFFF
     classDef d fill:#162436,stroke:#A5C0FF,color:#FFFFFF
     classDef h fill:#0F766E,stroke:#162436,color:#FFFFFF
-    class A1,A2,A4,A5,A6,A7,A8,A9,A10,A11,A12,A14,A15,A16,A17,A18,A19,A20,A21,A22,A23,A24,A25,A26,A27,A28,A33,A38,A39 h
+    class A1,A2,A4,A5,A6,A7,A8,A9,A10,A11,A12,A14,A15,A16,A17,A18,A19,A20,A21,A22,A23,A24,A25,A26,A27,A28,A30,A33,A34,A38,A39 h
 ```
 
-**Eight are left to decide:** 0029 to 0032, and 0034 to 0037. Decide 0030 first, then 0034, 0031, 0029, 0032 and 0036. 0035 stands alone, and most of 0037 can be decided without the others. 0028 answers the question of 0002 about firewall platforms. 0027 changes one point of 0019: who shows, and who warns. 0039 carries out 0038, and changes 0017: the called service checks its caller, and Cilium is the fallback. The [runway](07-runway.md#decisions-that-the-runway-waits-for) lists other choices that it still waits for. 0017 takes the place of both 0003 and 0013.
+**Six are left to decide:** 0029, 0031, 0032, and 0035 to 0037. Decide 0031 first, then 0029, 0032 and 0036. 0035 stands alone, and most of 0037 can be decided without the others. 0028 answers the question of 0002 about firewall platforms. 0027 changes one point of 0019: who shows, and who warns. 0039 carries out 0038, and changes 0017: the called service checks its caller, and Cilium is the fallback. 0034 adds one named exception to the five zones of 0015. The [runway](07-runway.md#decisions-that-the-runway-waits-for) lists other choices that it still waits for. 0017 takes the place of both 0003 and 0013.
 
-0002, 0009, 0012, 0017 to 0020, 0022 to 0028, 0033, 0038 and 0039 were accepted with tests still open. Each record names them under Verification.
+0002, 0009, 0012, 0017 to 0020, 0022 to 0028, 0030, 0033, 0034, 0038 and 0039 were accepted with tests still open. Each record names them under Verification.
 
 ## 9.2 What a status means
 

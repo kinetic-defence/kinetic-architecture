@@ -248,7 +248,7 @@ Questions 3 and 4 count before the first run of an autonomous attacker ([ADR-002
 
 ## Proposed: six more enablers
 
-ADRs 0029 to 0032, 0034, 0036 and 0037 are proposed and not accepted. ADRs 0033, 0038 and 0039 are accepted. **This section shows where they would fit, so that the order can be judged together with the decisions.** The twelve enablers above stay as they are. The numbers 13 to 18 are names, and not the order.
+ADRs 0029, 0031, 0032, 0036 and 0037 are proposed and not accepted. ADRs 0030, 0033, 0034, 0038 and 0039 are accepted. **This section shows where they would fit, so that the order can be judged together with the decisions.** The twelve enablers above stay as they are. The numbers 13 to 18 are names, and not the order.
 
 ```mermaid
 flowchart LR
@@ -308,7 +308,7 @@ Five doubts can overturn a decision. Each can be tried on throwaway machines, wi
 
 After EN6, question 3 of EN13 is asked again: the same alerts must then also arrive through Alertmanager and ntfy.
 
-**EN4 changes as well:** it brings three realms in place of one, and its question 4 is answered by EN13. [ADR-0033](../adr/0033-separate-identity-management-from-access-management.md) has no enabler of its own. Its checks belong to the gates of EN4 and EN15. Nor has [ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md): its gates for changes belong to EN3, because everything after it is delivered through them, and its check at admission to EN10. The declared roles of [ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md) are watched in EN8 and enforced in EN10. [ADR-0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md) adds to the gates of EN9: a call inside a cluster without a proof is refused by the service. Its question about SPIRE belongs to EN5: can the server stop for an hour?
+**EN4 changes as well:** it brings three realms on two Keycloaks in place of one, and its question 4 is answered by EN13. [ADR-0033](../adr/0033-separate-identity-management-from-access-management.md) has no enabler of its own. Its checks belong to the gates of EN4 and EN15. Nor has [ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md): its gates for changes belong to EN3, because everything after it is delivered through them, and its check at admission to EN10. The declared roles of [ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md) are watched in EN8 and enforced in EN10. [ADR-0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md) adds to the gates of EN9: a call inside a cluster without a proof is refused by the service. Its question about SPIRE belongs to EN5: can the server stop for an hour?
 
 ### From runway to roadmap
 

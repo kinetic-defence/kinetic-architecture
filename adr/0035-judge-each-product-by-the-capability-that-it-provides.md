@@ -68,7 +68,7 @@ All are **Candidate**. None has been tested.
 | :-- | :-- | :-- | :-- |
 | Know who exists, with owner and end date | midPoint | Closes a person in both chains in one run | Apache Syncope |
 | Hold privileged accounts | Internal directory, not chosen | midPoint can switch off, and not on | None yet |
-| Prove a person | Keycloak | Three realms, and no token is accepted in two | A second Keycloak for the privileged realm |
+| Prove a person | Keycloak | Three realms on two installations, and no token is accepted in two | Another OpenID Connect provider for one of the two |
 | Prove a workload | SPIRE | A certificate from test is refused in production | None yet |
 | Prove a device | SPIRE with the TPM | A normal browser shows person and device | A certificate in the TPM, without SPIRE |
 | Decide on each request, and suspend | OPA with Envoy | Refuses at the next request, while the token is valid | None yet |

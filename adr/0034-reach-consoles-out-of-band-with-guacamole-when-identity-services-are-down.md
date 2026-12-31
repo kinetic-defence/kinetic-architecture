@@ -4,7 +4,9 @@ Date: 2026-12-30
 
 ## Status
 
-Proposed
+Accepted
+
+Amends [15. Divide the environment into five zones, with default deny between them](0015-five-zones-with-default-deny-between-them.md): the island is a named exception outside the zones
 
 ## Context
 
@@ -53,7 +55,7 @@ A code of this kind *can* be phished, unlike the hardware key of [ADR-0030](0030
 ### Rules
 
 1. **Nothing shared.** Its own line to the outside, firewall, address names, certificate, clock and backup. One-time codes need the right time, so the clock matters.
-2. **An island outside the five zones** of [ADR-0015](0015-five-zones-with-default-deny-between-them.md). It reaches the consoles, and sends its alerts and events out. Nothing else leaves it, and no zone can open a connection to it.
+2. **An island outside the five zones,** and the only exception to [ADR-0015](0015-five-zones-with-default-deny-between-them.md). It cannot stand in a zone, because it must not depend on anything that it is there to repair. It is no sixth zone: it holds nothing else, and default deny holds at its border too. It reaches the consoles, and sends its alerts and events out. Nothing else leaves it, and no zone can open a connection to it.
 3. **Consoles, not services.** Serial consoles, the management ports of servers, and the consoles of firewalls and switches.
 4. **Guacamole stores no password of a target.** Each console asks for its own local account. Those passwords are sealed offline, and are changed after each use. Whoever breaks into Guacamole then still stands before a locked door.
 5. **Few people.** Two to five, by name, with no shared account. Making an account takes two people.
@@ -95,7 +97,7 @@ flowchart LR
 - **[ADR-0033](0033-separate-identity-management-from-access-management.md), identity apart from access:** this is a deliberate exception. Guacamole here holds the accounts *and* checks them, because it must work when both sides are gone. That is why it opens only consoles, for a few people, and loudly.
 - **[ADR-0031](0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md), leavers:** midPoint cannot close these accounts. It keeps the list of names and reminds a person, who removes the account and the WireGuard key by hand on the same day.
 - **[ADR-0029](0029-suspend-a-suspect-identity-until-it-is-reauthorised.md), suspension:** the island does not ask the list of suspended identities. A suspended person who is on the list is closed there by hand.
-- **The emergency account of Keycloak** (ADR-0030) stays. It repairs the settings of a Keycloak that runs. This road repairs a Keycloak, or anything else, that does not.
+- **The emergency account of each Keycloak** (ADR-0030) stays. It repairs the settings of a Keycloak that runs. This road repairs a Keycloak, or anything else, that does not.
 
 ## Options considered
 
@@ -125,7 +127,7 @@ flowchart LR
 - **Cloud environments** have no console port. Their own emergency accounts need a separate answer.
 - **A fire or a power cut at the site** takes the island as well, unless it has its own power.
 
-**Would change if accepted:** ADR-0015's zones and flow matrix, sections 5 to 8, the Edge layer, joints J43 and the local way in of EN4, a new risk for the second road, and the C4 model. None of these has been changed yet.
+**Follows from this decision:** ADR-0015's zones and flow matrix, sections 5 to 8, the Edge layer, joints J43 and the local way in of EN4, a new risk for the second road, and the C4 model. None of these has been changed yet.
 
 ## Verification
 
@@ -141,7 +143,7 @@ Nothing has been built or tested. Before this counts as working, show that:
 8. an account and its key are removed within a day after a person leaves;
 9. Keycloak is started again over this road, with the time written down.
 
-Checks 1 to 7 become numbered requirements if this record is accepted.
+Checks 1 to 7 still have to become numbered requirements.
 
 ## Sources
 
