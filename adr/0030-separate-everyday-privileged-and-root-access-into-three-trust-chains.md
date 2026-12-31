@@ -98,7 +98,7 @@ The draft of this record had one Keycloak. The maintainer accepted it with a sec
 
 **Used by [ADR-0029](0029-suspend-a-suspect-identity-until-it-is-reauthorised.md):** a suspect identity is suspended in one chain or in all of them, depending on the violation.
 
-**Follows from this decision:** the Edge layer, sections 3 and 5 to 8, joints J19, J22 and J43 to J45, a new risk for one product in both chains, EN4 of the runway, and the C4 model. The requirements, principles, layers, sections 3 and 5 to 7, the runway and the C4 model are changed. The joints, the threat model and the risks are not yet.
+**Follows from this decision:** the Edge layer, sections 3 and 5 to 8, joints J19, J22 and J43 to J45, a new risk for one product in both chains, EN4 of the runway, and the C4 model. The requirements, principles, layers, sections 3 and 5 to 8, risks, the runway and the C4 model are changed.
 
 ## Verification
 

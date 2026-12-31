@@ -27,12 +27,13 @@ A **joint** is a place where one product must understand another. Most products 
 
 ## The short answer
 
-**The chosen products fit together, and no accepted decision has to be reversed.** Five need an addition. We looked at 52 joints in documentation, and tried eight of them on throwaway machines.
+**The chosen products fit together, and no accepted decision has to be reversed.** Six need an addition. We looked at 82 joints in documentation, and tried ten of them on throwaway machines, two only in part. Thirty joints came with ADRs 0029 to 0039, and most of the doubt is there.
 
-1. **One joint fails.** Kairos' own check does not accept our signatures, so Kyverno must check host images ([finding 1](#1-one-signature-has-four-readers)). **Test seven more joints before building on them.** The [runway](07-runway.md) says when.
+1. **One joint fails.** Kairos' own check does not accept our signatures, so Kyverno must check host images ([finding 1](#1-one-signature-has-four-readers)). **Test eighteen more joints before building on them.** [When to test them](#when-to-test-the-doubtful-joints) gives the order.
 2. **Eight parts wait for each other.** None of them can be the first to start. A temporary *seed* solves it ([ADR-0023](../adr/0023-start-from-a-temporary-seed-and-rebuild-from-it.md)).
 3. **The Telemetry zone cannot fetch a certificate** under its own rules, so it gets one when its machines are created ([ADR-0024](../adr/0024-put-envoy-on-the-telemetry-road.md)).
-4. **Little code of our own is needed:** the intent exporter, and a client for Batfish. A third program is possible, to judge test results.
+4. **Little code of our own is needed:** the intent exporter, a client for Batfish, and the suspension controller. Two more are possible: one to judge test results, and one between midPoint and Keycloak.
+5. **Four roads of the new parts are still open** ([finding 9](#9-the-new-parts-leave-four-roads-open)). One needs a clearer rule in ADR-0032.
 
 ## How to read a joint
 
@@ -52,16 +53,18 @@ In the tables, "A → B" means that A opens the connection. "Proof" answers ques
 | State | Joints | Meaning | What to do |
 | :-- | :-- | :-- | :-- |
 | Built in | 10 | The products are made to work together, and document it | Switch it on |
-| Configure | 31 | Documented, with settings or a condition that we must get right | Configure, then check with a requirement |
-| **Test first** | 7 | Not documented for this pair, or the documentation gives reason for doubt | Try it before anything is built on it |
-| **Own code** | 3 | No product does it in a way that our rules allow | Write a small Rust program |
+| Configure | 47 | Documented, with settings or a condition that we must get right | Configure, then check with a requirement |
+| **Test first** | 18 | Not documented for this pair, or the documentation gives reason for doubt | Try it before anything is built on it |
+| **Own code** | 6 | No product does it in a way that our rules allow | Write a small Rust program |
 | **Fails** | 1 | Tried, and it does not work as designed | Use the answer that is named |
 
-The states are our own assessment, from documentation read from 24 to 26 December 2026. **Tested** in a table means tried on throwaway machines from 24 to 26 December: see [what the first test showed](#what-the-first-test-showed).
+J53 to J82 are numbered in the order of the tables, and are not later or less important.
+
+The states are our own assessment, from documentation read from 24 to 30 December 2026. **Tested** in a table means tried on throwaway machines: from 24 to 26 December ([what the first test showed](#what-the-first-test-showed)), and the directory on 30 December ([ADR-0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md#what-the-test-showed-on-30-december-2026)).
 
 ![Where the layers touch, and how sure we are](../assets/diagrams/integration-heatmap.svg)
 
-The layer on the left opens the connection to the layer at the top. Two lines are full. The *row* of **Intent** reaches every layer, because it brings the rules. The *column* of **Telemetry** is reached by every layer, because each reports to it. Both need **Identity** to know who is calling. So the runway builds these three first.
+The layer on the left opens the connection to the layer at the top. Two lines are full. The *row* of **Intent** reaches every layer, because it brings the rules. The *column* of **Telemetry** is reached by every layer, because each reports to it. Both need **Identity** to know who is calling. So the runway builds these three first. The *column* of **Edge** is the fullest after Telemetry: all signing in of people happens there.
 
 ## The joints, road by road
 
@@ -70,11 +73,14 @@ The layer on the left opens the connection to the layer at the top. Two lines ar
 | | From → to | Carries | Proof | How they join | State |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | J01 | Forgejo → Runners | Jobs | Runner token | The runner asks for work | Built in |
-| J02 | Runner → OpenBao | A credential for one job | Signed token from Forgejo | OpenBao checks the token with Forgejo's public keys. Both sides document it, and [one published example](https://eyenx.ch/2026/08/26/forgejo-actions-jwt-id-tokens-for-openbao/) joins them. **Tested.** Bind the role to repository, branch, event *and* workflow file. See finding 2 | Configure |
+| J02 | Release runner, deploy runner → OpenBao | A credential for one job | Signed token from Forgejo | OpenBao checks the token with Forgejo's public keys. Both sides document it, and [one published example](https://eyenx.ch/2026/08/26/forgejo-actions-jwt-id-tokens-for-openbao/) joins them. **Tested.** Bind the role to repository, branch, event *and* workflow file. See finding 2. A deploy runner gets a credential for one target only ([ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md)) | Configure |
 | J03 | cosign → OpenBao | A signature | The same job token | [cosign names OpenBao](https://docs.sigstore.dev/cosign/key_management/overview/) as a place for its key. **Tested** | Configure |
-| J04 | Runner → Forgejo registry | Images, bundles, signatures | Job token | **Tested.** Both forms of signature are stored. See [finding 1](#1-one-signature-has-four-readers) | Configure |
+| J04 | Release runner → Forgejo registry | Images, bundles, signatures | Job token | **Tested.** Both forms of signature are stored. See [finding 1](#1-one-signature-has-four-readers) | Configure |
+| J53 | Release runner → Forgejo registry | Record of origin, list of contents | Job token | [cosign can sign such records](https://docs.sigstore.dev/cosign/verifying/attestation/). Not tried with a key in OpenBao, nor stored in Forgejo ([ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md)) | **Test first** |
+| J54 | Deploy runner → Forgejo registry | Approved versions | Signature, public key | cosign checks before anything runs | Configure |
 | J05 | Flux → Forgejo registry | Policy bundles | Signature, public key | [cosign 3 needs Flux 2.8 or later](https://fluxcd.io/blog/2026/02/flux-v2.8.0/). Finding 1. **Tested** with Flux 2.10.2 | Configure |
 | J06 | Kyverno → Forgejo registry | Signatures of images | Signature, public key | Only with the policy type `ImageValidatingPolicy`. Finding 1. **Tested** with version 1.20.0 | Configure |
+| J55 | Kyverno → Forgejo registry | Records of origin | Signature, public key | [Documented by Kyverno](https://kyverno.io/docs/policy-types/cluster-policy/verify-images/sigstore/) for its older policy type. We need the newer one (finding 1). KRN-02 rests on this | **Test first** |
 | J07 | Kairos → Forgejo registry | Host images | Signature, public key | [Checks images from a registry only](https://kairos.io/docs/reference/image-sources/). **Tested:** refuses our signed images too. Use J12 with Kyverno | **Fails** |
 | J08 | Flux → Kyverno, Tetragon | Policy | Service account in the cluster | Kubernetes objects | Built in |
 | J09 | Flux → Cilium | Network policy | Service account in the cluster | Kubernetes objects | Built in |
@@ -92,17 +98,23 @@ The layer on the left opens the connection to the layer at the top. Two lines ar
 | J16 | Envoy → SPIRE agent | Certificate and key | Observed by the agent | [Documented by SPIFFE](https://spiffe.io/docs/latest/microservices/envoy/). The key never reaches a disk | Built in |
 | J17 | Workload → OpenBao | Its own secrets | Signed token from SPIRE | [Documented for Vault](https://spiffe.io/docs/latest/keyless/vault/readme/), which OpenBao comes from. The SPIRE *certificate* does not work here: it has [no common name](https://github.com/openbao/openbao/issues/1687) | Configure |
 | J18 | Nautobot → OpenBao | Device credentials | Kubernetes token | [Its app names Vault](https://docs.nautobot.com/projects/secrets-providers/en/latest/admin/providers/hashicorp_setup/), not OpenBao | **Test first** |
+| J56 | Service → SPIRE agent | A token for one call, and the keys that check one | Observed by the agent | The Workload API, with a library in each language. [There is one for Rust](https://github.com/maxlambrecht/rust-spiffe) ([ADR-0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md)) | Configure |
+| J57 | Administrator's computer → SPIRE device server | Identity of the device | TPM | [Documented by SPIRE](https://github.com/spiffe/spire/blob/main/doc/plugin_server_nodeattestor_tpm_devid.md). Not every TPM works ([ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)) | Configure |
 
 ### Requests: from a user to an application, and out again
 
 | | From → to | Carries | Proof | How they join | State |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| J19 | Edge gateway → Keycloak | Sign-ins | Client registration | OpenID Connect | Configure |
+| J19 | Edge gateway → Everyday Keycloak | Sign-ins of users | Client registration | OpenID Connect | Configure |
 | J20 | Coraza → Edge gateway | A verdict on each request | Same process | **Tested** with a light load. Limit its log. See [finding 7](#7-the-web-firewall-needs-a-trial) | Configure |
 | J21 | Edge gateway → Envoy beside a service | User requests | SPIRE certificates, both ways | Mutual TLS in Envoy | Built in |
-| J22 | Envoy beside a service → Keycloak | Public keys that check user tokens | Server certificate | [Envoy fetches and keeps them](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/jwt_authn_filter) | Configure |
+| J22 | Envoy beside a service → Everyday Keycloak | Public keys that check user tokens | Server certificate | [Envoy fetches and keeps them](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/jwt_authn_filter) | Configure |
 | J23 | Envoy beside a service → OPA | A question, a decision | Same machine | [OPA's Envoy plug-in](https://www.openpolicyagent.org/docs/envoy) | Built in |
-| J24 | Cilium → Its Envoy on the node | Calls with HTTP rules | Labels of the pod | One product. Test what happens when this Envoy stops ([ADR-0017](../adr/0017-use-cilium-service-mesh-between-services.md)) | Built in |
+| J24 | Cilium → Its Envoy on the node | Calls with HTTP rules | Labels of the pod | One product. The fallback, because the called service now checks its caller (J58). Test what happens when this Envoy stops ([ADR-0017](../adr/0017-use-cilium-service-mesh-between-services.md)) | Built in |
+| J58 | Service → Service | A call | Token from SPIRE for this one service, or a certificate from SPIRE | The called service checks it with a library. For bought software an Envoy does ([ADR-0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md)) | Configure |
+| J59 | Service → OPA | A question about users, data and suspensions | Same machine | OPA answers over HTTP | Configure |
+| J60 | Edge gateway, management entrance, outbound proxy → OPA | Is this identity suspended? | Same machine | [OPA's Envoy plug-in](https://www.openpolicyagent.org/docs/envoy), as in J23 ([ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md)) | Configure |
+| J61 | Service → Everyday Keycloak | A token for the next service, for the same person | Its own identity | [Token exchange](https://www.keycloak.org/securing-apps/token-exchange). Part of it is only a preview. If it fails, rule 3 of ADR-0039 must change | **Test first** |
 | J25 | Envoy beside a service → Outbound proxy | Calls to the outside | SPIRE certificates, both ways | Mutual TLS, and names from Git | Configure |
 
 ### Observation: from an event to a person
@@ -113,7 +125,7 @@ The layer on the left opens the connection to the layer at the top. Two lines ar
 | J27 | Hubble → Collector | Flows | Same machine | [JSON file](https://docs.cilium.io/en/stable/observability/hubble/configuration/export/) | Configure |
 | J48 | Host (SELinux or AppArmor) → Collector | Refusals | Same machine | The [file receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/filelogreceiver) reads the audit log ([ADR-0026](../adr/0026-confine-programs-with-selinux-or-apparmor.md)) | Configure |
 | J28 | Envoy, OPA → Collector | Refusals and decisions | Same machine | JSON file | Configure |
-| J29 | Keycloak, gateway, proxies → Collector | Sign-ins, blocked requests | Same machine | JSON file | Configure |
+| J29 | Both Keycloaks, edge gateway, management entrance, proxies → Collector | Sign-ins, blocked requests | Same machine | JSON file | Configure |
 | J30 | Collector on a node → Telemetry gateway | All events and metrics | On the node a SPIRE certificate, at the gateway one placed at creation | Through an Envoy at each end. See [findings 3](#3-the-telemetry-zone-cannot-fetch-an-identity) and [4](#4-the-telemetry-gateway-cannot-tell-senders-apart) | **Test first** |
 | J31 | OPNsense, Suricata → Telemetry gateway | Refused connections, alerts | Certificate, checked by the Envoy at the entrance | [Syslog over TLS](https://docs.opnsense.org/manual/settingsmenu.html), and [JSON for alerts](https://docs.opnsense.org/manual/ips.html). Some records of dropped packets stay on the firewall ([ADR-0028](../adr/0028-guard-the-zone-borders-with-opnsense-and-suricata.md)). Other devices: plain syslog, and only their address as proof | **Test first** |
 | J32 | Telemetry gateway → VictoriaMetrics, VictoriaLogs | Metrics, logs | Write-only account | [Both accept OTLP](https://docs.victoriametrics.com/victorialogs/data-ingestion/opentelemetry/) | Built in |
@@ -123,8 +135,21 @@ The layer on the left opens the connection to the layer at the top. Two lines ar
 | J34 | Alertmanager → ntfy | Alerts | Token that may only write | Webhook. [ntfy has a template for Alertmanager](https://docs.ntfy.sh/publish/#pre-defined-templates) | Configure |
 | J51 | ntfy → Outbound proxy | A call that wakes an iPhone, without the text of the alert | None: the outbound proxy lets only ntfy.sh through | [Documented by ntfy](https://docs.ntfy.sh/config/#ios-instant-notifications). Not needed for Android | Configure |
 | J35 | Telemetry gateway → Wazuh | Security events | Same machine | JSON file. [Wazuh 5 needs new decoders](https://documentation.wazuh.com/current/release-notes/release-5-0-0.html). Optional | **Test first** |
+| J62 | Administrator's computer → Telemetry gateway | Events of Tetragon | Identity of the device | Through private access. ADR-0032 does not yet let this entrance accept that identity. See [finding 9](#9-the-new-parts-leave-four-roads-open) | **Test first** |
+| J63 | Suspension controller, decoys → Collector | Suspensions, each touch of a decoy | Same machine | JSON file | Configure |
 | J36 | OpenBao → Backup store | Encrypted copies | Add-only account | Snapshot, then restic | Configure |
-| J37 | Nautobot, Forgejo → Backup store | Copies | Add-only account | Export, then restic | Configure |
+| J37 | Nautobot, Forgejo, midPoint, both Keycloaks, the directory → Backup store | Copies | Add-only account | Export, then restic. The C4 model shows only the first two | Configure |
+
+### Suspicion: from an alert to a refusal
+
+| | From → to | Carries | Proof | How they join | State |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| J64 | Suspension controller → VictoriaMetrics | State of alerts | Read-only account | HTTP. Not written ([ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md)) | **Own code** |
+| J65 | Suspension controller → midPoint | Which identities belong to whom | Read-only account | Its interface. Not written | **Own code** |
+| J66 | Suspension controller → Forgejo | Approved reauthorisations | Read-only account | Git. Not written | **Own code** |
+| J67 | OPA → Suspension controller | The signed list of suspended identities | Signature. Which key is not decided | [OPA fetches signed files by itself](https://www.openpolicyagent.org/docs/management-bundles). Whether the next request is then refused, while its token is valid, must be shown | **Test first** |
+
+The controller opens all but one of these connections, and changes nothing at the other end. The state of alerts is what J49 writes.
 
 ### Network intent: from a wish to a firewall
 
@@ -132,7 +157,7 @@ The layer on the left opens the connection to the layer at the top. Two lines ar
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | J38 | Nautobot → Intent exporter | Firewall intent | Read-only account | Webhook, then the API. Not written | **Own code** |
 | J39 | Intent exporter → Forgejo | A pull request | Account that can only propose | API. Not written | **Own code** |
-| J40 | Runner → Batfish | Rendered rules, a verdict | Same machine | Does not list OPNsense. Only a Python client is [documented](https://batfish.readthedocs.io/en/latest/getting_started.html). Ours must be Rust (ADR-0007) | **Own code** |
+| J40 | Test runner → Batfish | Rendered rules, a verdict | Same machine | Does not list OPNsense. Only a Python client is [documented](https://batfish.readthedocs.io/en/latest/getting_started.html). Ours must be Rust (ADR-0007) | **Own code** |
 | J41 | Ansible → OPNsense, Suricata | Approved rules, attack patterns, a daily comparison | Credential for one job | [Ansible collection](https://github.com/O-X-L/ansible-opnsense), which must match the OPNsense version. The intent exporter writes the rules as its data (ADR-0028) | **Test first** |
 | J42 | Nautobot → Network devices | The real settings | Read-only credential | Golden Config, once a day. We found no support for OPNsense, so J41 compares there | Configure |
 | J52 | OPNsense → Outbound proxy | Updates, attack patterns | Not decided. It has no SPIRE certificate | We found no proxy setting in the documentation of OPNsense. The way out may be a mirror of our own (ADR-0028) | **Test first** |
@@ -141,11 +166,31 @@ The layer on the left opens the connection to the layer at the top. Two lines ar
 
 | | From → to | Carries | Proof | How they join | State |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| J43 | NetBird → Keycloak | Sign-ins of administrators | Client registration | [Documented by NetBird](https://docs.netbird.io/selfhosted/identity-providers/keycloak) | Configure |
-| J44 | Perses → Keycloak | Sign-ins of analysts | Signed token | The usual way needs a connection that finding 3 refuses | **Test first** |
-| J45 | Forgejo, Nautobot → Keycloak | Sign-ins of engineers | Client registration | OpenID Connect | Configure |
+| J43 | NetBird → Everyday Keycloak | Sign-ins to the private network | Client registration | [Documented by NetBird](https://docs.netbird.io/selfhosted/identity-providers/keycloak). It also offers passwords of its own, which must be closed (EDG-02). Whether that is possible is not known | **Test first** |
+| J44 | Management entrance → Perses | Requests of analysts | Certificate of the entrance, token of the person | The entrance signs the analyst in, because the usual way needs a connection that finding 3 refuses | **Test first** |
+| J45 | Forgejo, Nautobot, midPoint, OpenBao → Privileged Keycloak | Sign-ins of engineers and administrators | Client registration | OpenID Connect | Configure |
+| J68 | Browser of an administrator → Management entrance | Requests, the person and the device | Hardware key, and a certificate of the device | A browser does not use an identity from SPIRE by itself. If it cannot be done, a certificate in the TPM takes its place ([ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)) | **Test first** |
+| J69 | Management entrance → Privileged Keycloak | Sign-ins, and the keys that check tokens | Client registration | OpenID Connect ([ADR-0030](../adr/0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md)) | Configure |
+| J70 | Management entrance → Forgejo, Nautobot, midPoint, OpenBao | Requests of administrators | SPIRE certificates, both ways | Mutual TLS, with an Envoy beside a program that cannot check it | Configure |
+| J71 | Nautobot → OPA | Listed devices and their owners | Not decided | The way is not decided. See finding 9 | **Test first** |
+| J72 | Privileged Keycloak → Directory | Accounts, and whether one is locked | Read-only account | LDAP over TLS. **Tested in part:** Keycloak must check the lock in its sign-in flow ([ADR-0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md)) | Configure |
+| J73 | Everyday Keycloak → Privileged Keycloak | Sign-ins of its own administrators | Client registration | OpenID Connect | Configure |
+| J74 | Everyday Keycloak → Sign-in service of the organisation | Everyday sign-ins | Client registration | Through the outbound proxy. Depends on what the organisation has | Configure |
+| J75 | midPoint → Directory | New accounts and locks, never the removal of one | Own account with limited rights | LDAP over TLS. **Tested in part**, under four rules (ADR-0031) | Configure |
+| J76 | midPoint → Everyday Keycloak | Clients of AI agents | Own account with limited rights | Whether it can create them without rights over other clients is not known ([ADR-0033](../adr/0033-separate-identity-management-from-access-management.md)) | **Test first** |
+| J77 | midPoint → List of people, sign-in service of the organisation | Who joins and leaves, everyday accounts | Service account | Through the outbound proxy, with a connector for what the organisation has | Configure |
+| J78 | Second person → Directory | The opening of a privileged account | Their own privileged account | No tool is chosen. See finding 9 | **Test first** |
 
 FreeRADIUS is left out, because it is [added only when needed](07-deployment-view.md#add-only-when-needed).
+
+### Out-of-band: when nobody can sign in
+
+| | From → to | Carries | Proof | How they join | State |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| J79 | Listed computer → Guacamole | Sign-ins in an emergency | WireGuard key, password, one-time code | A tunnel and accounts of its own ([ADR-0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md)) | Configure |
+| J80 | Guacamole → Consoles of hosts, firewalls, switches | Repairs | A local account of the console, typed in each time | [SSH, telnet, VNC or RDP](https://guacamole.apache.org/doc/gug/configuring-guacamole.html). A port with only a web page needs a small desktop on the island | Configure |
+| J81 | Island → Telemetry gateway | Every touch, recordings | Certificate placed at creation | The proof is our assumption, as in finding 3 | Configure |
+| J82 | Island → Phones | A short message at every touch | Its own line | Over the mobile network. No product is chosen | **Test first** |
 
 ### Tests: does it hold?
 
@@ -154,9 +199,24 @@ FreeRADIUS is left out, because it is [added only when needed](07-deployment-vie
 | J46 | Atomic Red Team, Chaos Mesh → Tetragon and the other controls | A known attack, a removed part | Test environment only | Started by Flux ([ADR-0022](../adr/0022-test-every-layer-continuously-in-three-ways.md)) | Configure |
 | J47 | vmalert → VictoriaLogs | Did the refusal arrive? | Read-only account | An alert rule first. A small Rust program only if a rule is not enough | Configure |
 
+### When to test the doubtful joints
+
+A doubt is cheapest before anything rests on it. Five can overturn a decision, so they belong to EN1. The others wait for their own step. The steps are our own assessment.
+
+| Step of the [runway](07-runway.md) | Test first |
+| :-- | :-- |
+| **EN1.** Can overturn a decision | J43, J67, J68, J76. The fifth question, on the directory, is answered in part (J75) |
+| **EN3.** Signed delivery | J53, J55 |
+| **EN13.** Out-of-band road | J82 |
+| **EN14.** Privileged directory | J78 |
+| **EN6.** Road to a person | J30, J35, J44 |
+| **EN7.** Count the network | J18, J31, J41, J52 |
+| **EN9.** Prove every call | J61 |
+| **EN17.** Device identity | J62, J71 |
+
 ## What does not fit yet
 
-Eight findings. The first four can stop the work, so they come first.
+Nine findings. The first four can stop the work, so they come first.
 
 | | Finding | If we ignore it | Answer |
 | :-: | :-- | :-- | :-- |
@@ -168,6 +228,7 @@ Eight findings. The first four can stop the work, so they come first.
 | 6 | A cluster cannot prove itself with Kubernetes | The root must reach into every cluster | TPM, or a placed certificate |
 | 7 | The web firewall needs a trial | A slow or unstable entrance | Tested. Repeat with real traffic |
 | 8 | Four flows are missing from the flow matrix | Default deny blocks our own design | Three added, one refused |
+| 9 | The new parts leave four roads open | Work starts without an answer | Decide before EN9, EN14 and EN17 |
 
 EN1 and EN3 are steps of the [runway](07-runway.md).
 
@@ -219,7 +280,7 @@ The open question of ADR-0012 also looks better now: an [independent example](ht
 
 Opening the border is the easy answer, and the wrong one. Telemetry would then depend on Platform within hours, and it exists to survive the loss of the others.
 
-**Answer:** give the gateway its certificate when its machine is created ([ADR-0024](../adr/0024-put-envoy-on-the-telemetry-road.md)). Analysts have the same problem: Perses [calls Keycloak to finish a sign-in](https://perses.dev/perses/docs/concepts/authentication/), and we found no setting that avoids it. To try first: the edge gateway signs the analyst in, and an Envoy in front of Perses checks the token [against a local file of keys](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/jwt_authn_filter). That is not tested ([ADR-0027](../adr/0027-show-telemetry-with-perses-and-alert-with-vmalert.md)).
+**Answer:** give the gateway its certificate when its machine is created ([ADR-0024](../adr/0024-put-envoy-on-the-telemetry-road.md)). Analysts have the same problem: Perses [calls Keycloak to finish a sign-in](https://perses.dev/perses/docs/concepts/authentication/), and we found no setting that avoids it. To try first: the management entrance signs the analyst in, and an Envoy in front of Perses checks the token [against a local file of keys](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/jwt_authn_filter). That is not tested ([ADR-0027](../adr/0027-show-telemetry-with-perses-and-alert-with-vmalert.md)).
 
 ### 4. The telemetry gateway cannot tell senders apart
 
@@ -274,6 +335,19 @@ We compared the joints with the [flow matrix](07-deployment-view.md#73-who-may-t
 
 The C4 model shows J17, J22 and the road of J30 with its two Envoys.
 
+### 9. The new parts leave four roads open
+
+ADRs 0029 to 0039 say what must happen. Joining the parts showed four places where they do not say how.
+
+| Road | What is open | Suggestion |
+| :-- | :-- | :-- |
+| J62. Events of an administrator's computer → Telemetry | ADR-0032 contradicts itself. Its rule 2 lets only the management entrance accept the identity of a device, and its rule 6 sends events to Telemetry with that identity | Rule 2 names the entrance of Telemetry too, for sending events only. That zone cannot fetch keys (finding 3), so the public keys are placed there |
+| J78. A second person → Directory | The directory speaks LDAP, and the management entrance carries web requests. No tool is chosen to open an account | A small web page, or an existing one, behind the management entrance. It must use the rights of the person and have none of its own |
+| J71. Nautobot → OPA | How OPA learns which devices are listed, and whose they are | Through Git and Flux, like all other policy. A new device then waits for an approval |
+| J61. A service → Keycloak | A token for the next service needs a request that the [flow matrix](07-deployment-view.md#73-who-may-talk-to-whom) does not name | Test first, then add the flow |
+
+The suggestions are our own assessment, and nothing is decided. All other new joints have their flow in the matrix.
+
 ## What the first test showed
 
 From 24 to 26 December 2026 we tried the joints of [EN1](07-runway.md#en1-prove-the-joints) on three throwaway virtual machines, with invented data. A refusal counts only if the same reader also accepted the good version.
@@ -316,14 +390,16 @@ flowchart LR
     class HI,RU,FL,CI,DE k
 ```
 
-These eight parts form **one knot**. We checked the dependencies of all 16 main parts: every loop is inside this knot, and nothing outside it waits in a circle. It is cut in two places:
+These eight parts form **one knot**. We checked the dependencies of the 16 main parts that the design had before ADR-0029: every loop is inside this knot, and nothing outside it waits in a circle. It is cut in two places:
 
 | Cut | How | Afterwards |
 | :-- | :-- | :-- |
 | Cilium waits for Flux | Cilium starts with the cluster, from the host image. A Kubernetes cluster [has no pod network without such a plug-in](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/) | Flux takes over its settings and rules |
 | Everything else | A temporary **seed** builds and signs the first images ([ADR-0023](../adr/0023-start-from-a-temporary-seed-and-rebuild-from-it.md)) | The platform rebuilds everything itself, and the seed is destroyed |
 
-Two smaller circles remain, and both have an answer already. Administrators reach Keycloak through NetBird, which asks Keycloak who they are: a tested emergency account and a local way in break it ([Edge](../layers/edge.md#when-it-fails)). Kyverno refuses what is unsigned, also after a power cut: the parts that a cluster needs to start are exempt ([ADR-0016](../adr/0016-fail-closed-fail-static-or-fail-loud.md)).
+Two smaller circles remain, and both have an answer already. Administrators reach Keycloak through NetBird, which asks Keycloak who they are: a tested emergency account and the out-of-band road break it ([Edge](../layers/edge.md#when-it-fails), [ADR-0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md)). Kyverno refuses what is unsigned, also after a power cut: the parts that a cluster needs to start are exempt ([ADR-0016](../adr/0016-fail-closed-fail-static-or-fail-loud.md)).
+
+ADRs 0029 to 0039 add a larger circle. Whoever repairs the management entrance, the privileged Keycloak, the directory, OPA or SPIRE needs all of them to sign in. The out-of-band road breaks it, so EN13 comes before EN4. The [runway](07-runway.md#why-this-order) says why midPoint comes after Keycloak.
 
 ## Where our own code is needed
 
@@ -333,6 +409,8 @@ Two smaller circles remain, and both have an answer already. Administrators reac
 | :-- | :-- | :-- |
 | Intent exporter | J38, J39 | Yes. [Designed](05-building-block-view.md#54-our-own-code-the-intent-exporter), not written |
 | Batfish client | J40 | Yes, if Batfish is used. It has an [HTTP interface](https://github.com/batfish/pybatfish/blob/master/pybatfish/client/consts.py), but the only documented client is Python |
+| Suspension controller | J64 to J67 | Yes. Described in [ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md), not written |
+| Between midPoint and Keycloak | J76 | Only if midPoint cannot create the client of an AI agent without rights over others |
 | Judge of test results | J47 | Only if an alert rule in vmalert cannot say "this refusal did not arrive" |
 
 Not needed: code for signing, certificates, moving logs, or bringing settings to Envoy. Listed products do all of that.

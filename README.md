@@ -14,7 +14,7 @@ This repository holds the architecture: principles, requirements, decisions, C4 
 - **Next: examples to try.** Once the prototype can demonstrate the architecture, tangible examples that people can try out will be released.
 - **Ambition: the missing glue code.** We also aim to build all the glue code for integrations that are not in place today. [Where our own code is needed](arc42/08-integration.md#where-our-own-code-is-needed) lists what we have found so far.
 
-The design is a first draft, 26 December 2026. The maintainer has decided on ADRs 0001 to 0039: 37 are accepted, 0003 is superseded and 0013 is rejected. The requirements, layers, flows and the C4 model show them all. The joints, the threat model and the risks do not cover ADRs 0029 to 0039 in full yet ([what is missing](arc42/11-risks-and-technical-debt.md#113-technical-debt)). Some connections were [tried on throwaway machines](arc42/08-integration.md#what-the-first-test-showed).
+The design is a first draft, 26 December 2026. The maintainer has decided on ADRs 0001 to 0039: 37 are accepted, 0003 is superseded and 0013 is rejected. The requirements, layers, flows, joints, threats, risks and the C4 model show them all. Some points are still open ([what is missing](arc42/11-risks-and-technical-debt.md#113-technical-debt)). Some connections were [tried on throwaway machines](arc42/08-integration.md#what-the-first-test-showed).
 
 ## Principles
 
