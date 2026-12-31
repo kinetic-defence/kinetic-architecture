@@ -56,21 +56,22 @@ The [build order](07-deployment-view.md#75-build-order) has phases that each del
 | Earlier order | Problem | Now |
 | :-- | :-- | :-- |
 | Clusters accept only signed policy in phase 2, but the signing key came in phase 3 | The check had nothing to check | Signing is in the new phase 0 |
-| Collectors use mutual TLS in phase 2, but certificates came in phase 3 | The logs had no protected road | SPIRE starts in phase 2, before the logs |
+| Collectors use mutual TLS in phase 2, but certificates came in phase 3 | The logs had no protected road | SPIRE starts before the logs. It is now in phase 1, because the management entrance needs it too |
 
 ```mermaid
 flowchart LR
-    P0["<b>0. Prepare</b><br/>EN1, EN2, EN3"] --> P1["<b>1. Close and count</b><br/>EN13, EN14, EN4,<br/>EN7, EN15"]
-    P0 --> P2["<b>2. See</b><br/>EN5, EN6, EN8, EN18<br/>(false credentials)"]
-    P1 --> P4["<b>4. Enforce</b><br/>EN10, EN16, EN12, EN18<br/>(services, labyrinth)"]
-    P2 --> P3["<b>3. Prove identity</b><br/>EN9, EN17"] --> P4
-    P1 --> P3
+    P0["<b>0. Prepare</b><br/>EN1, EN2, EN3"] --> P1["<b>1. Close and count</b><br/>EN13, EN5, EN14,<br/>EN4, EN7, EN15"]
+    P1 --> P2["<b>2. See</b><br/>EN6, EN8, EN18<br/>(false credentials)"]
+    P2 --> P3["<b>3. Prove identity</b><br/>EN9, EN17"]
+    P3 --> P4["<b>4. Enforce</b><br/>EN10, EN16, EN12, EN18<br/>(services, labyrinth)"]
     P4 --> P5["<b>5. Automate</b><br/>EN11"]
     classDef k fill:#1D4ED8,stroke:#162436,color:#FFFFFF
     classDef d fill:#162436,stroke:#A5C0FF,color:#FFFFFF
     class P0 d
     class P1,P2,P3,P4,P5 k
 ```
+
+Phase 2 needs only EN5 from phase 1, so EN6 and EN4 can be built side by side.
 
 ## The enablers
 
@@ -111,7 +112,7 @@ Each has a benefit we expect, and four questions. The gate is open when all four
 | 3 | Is all traffic between nodes encrypted from the first day? | NET-07 |
 | 4 | Is a change to a running host gone after a reboot, and does a host with a broken image go back by itself? | KRN-07, KRN-08 |
 
-New zones refuse everything that is not listed from their first day. They have no old traffic that could break.
+New zones refuse everything that is not listed from their first day. They have no old traffic that could break. For the same reason, the outbound proxy starts here, with a short list. Question 1 needs Kyverno, for host images ([ADR-0025](../adr/0025-let-kyverno-check-every-image-that-upgrades-a-cluster-node.md)).
 
 ### EN3. Hand over to signed delivery
 
@@ -126,11 +127,13 @@ New zones refuse everything that is not listed from their first day. They have n
 | 3 | Were OpenBao, its signing key and Forgejo restored in isolation, from a copy that production credentials cannot delete? | IDN-05, TEL-04 |
 | 4 | Is an OpenBao server that restarts back in service without waiting for people? | J36 |
 
+Question 3 needs the backup store, so it is built here, as the first machine of the Telemetry zone. The rest of the zone follows in EN6.
+
 ### EN4. Let people in, one way
 
 **Benefit we expect:** if administrators have one way in, with a sign-in that cannot be phished, the most valuable accounts are out of reach from the internet.
 
-**Needs:** EN3, and also [EN13 and EN14](#six-more-enablers).
+**Needs:** EN3, [EN13 and EN14](#six-more-enablers), and EN5. The management entrance shows a certificate from SPIRE to the services behind it (J70).
 
 | | Gate | Checks |
 | :-: | :-- | :-- |
@@ -251,7 +254,7 @@ Questions 3 and 4 count before the first run of an autonomous attacker ([ADR-002
 
 ## Six more enablers
 
-ADRs 0029 to 0039 came after the twelve enablers above, and are accepted. **This section shows the six enablers that they add, with a dashed border, and where they fit in the order.** The twelve keep their place among each other, but EN4 now waits for EN13 and EN14.
+ADRs 0029 to 0039 came after the twelve enablers above, and are accepted. **This section shows the six enablers that they add, with a dashed border, and where they fit in the order.** The twelve keep their place among each other, with one change: EN4 now waits for EN13, EN14 and EN5.
 
 ```mermaid
 flowchart LR
@@ -259,6 +262,7 @@ flowchart LR
     E2 --> E13["<b>EN13</b><br/>Out-of-band road"] --> E4["EN4<br/>One way in,<br/>three realms"]
     E3 --> E14["<b>EN14</b><br/>Privileged<br/>directory"] --> E4
     E3 --> E5["EN5<br/>Workload identity"] --> E6["EN6<br/>Road to a person"]
+    E5 --> E4
     E6 --> E8["EN8<br/>Watch"]
     E6 --> E9["EN9<br/>Prove every call"]
     E4 --> E7["EN7<br/>Count"]
@@ -279,6 +283,7 @@ EN10 to EN12 follow as before, and are left out here.
 
 ### Why this order
 
+- **Identities for programs come before the door for people.** The management entrance (EN4) proves itself with a certificate from SPIRE (EN5).
 - **The way to repair comes before the door is closed.** EN13 needs no other identity service, so it can be built early. EN4 then closes all other ways in.
 - **The directory comes before Keycloak, and midPoint after it.** The privileged realm needs accounts, and administrators of midPoint sign in through that realm. If midPoint had to come first, each would wait for the other. So two people make the first few privileged accounts by hand in EN14, and midPoint takes them over in EN15.
 - **Suspension comes late.** It needs the places that refuse (EN9), a known normal state (EN8), and the relation between a person and their accounts (EN15). Before that, a person suspends by hand.
@@ -321,7 +326,7 @@ The requirements behind these questions:
 | **EN17** | EDG-16, IDN-07 |
 | **EN18** | TEL-11 for false credentials. NET-10 for false services and the labyrinth |
 
-After EN6, question 3 of EN13 is asked again: the same alerts must then also arrive through Alertmanager and ntfy.
+**Some questions are asked twice.** The road for alerts is built in EN6, and four earlier or parallel gates ask whether something is noticed: EN13 (question 3), EN5 (an identity without a registration, IDN-03), EN4 (an emergency account, EDG-09) and EN15 (an account made directly in Keycloak, EDG-11). Until EN6, a named person reads the log every working day, and the gate may open on that. After EN6 the question is asked again, and the alert must arrive through Alertmanager and ntfy.
 
 **EN4 changes as well:** it brings three realms on two Keycloaks in place of one, and its question 4 is answered by EN13. [ADR-0033](../adr/0033-separate-identity-management-from-access-management.md) has no enabler of its own. Its checks belong to the gates of EN4 and EN15. Nor has [ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md): its gates for changes belong to EN3, because everything after it is delivered through them, and its check at admission to EN10. The declared roles of [ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md) are watched in EN8 and enforced in EN10. [ADR-0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md) adds to the gates of EN9: a call inside a cluster without a proof is refused by the service. Its question about SPIRE belongs to EN5: can the server stop for an hour?
 
@@ -330,6 +335,36 @@ After EN6, question 3 of EN13 is asked again: the same alerts must then also arr
 The runway gives the order, and not the dates. What comes now, next and later is in the [intentional architecture](04-intentional-architecture.md#now-next-later). The tasks are issues in the implementation repositories, and not here. For a plan, each enabler becomes one piece of work with an owner, its four questions as the definition of done, and the enablers that it needs as its only dependencies. Dates follow from the team and the budget.
 
 A gate also judges the *product*. [ADR-0035](../adr/0035-judge-each-product-by-the-capability-that-it-provides.md) decides that this does not end when the gate opens: a product in use is judged again at every new version, every three months and every year.
+
+## Services in order
+
+The enablers say *what* must be true. This table says which *services* come first. The order of the enablers is part of this page. The order inside a step follows from the [joints](08-integration.md), and is our own assessment.
+
+| | Enabler | Services, in this order | Why this order |
+| :-: | :-- | :-- | :-- |
+| 1 | EN1 | None. Only the [open tests](#test-these-first-as-part-of-en1), on throwaway machines | An answer can overturn a decision |
+| 2 | EN2 | Seed, signed host images (Kairos), OPNsense, outbound proxy, cluster with Cilium, Flux, Kyverno for host images | The border stands before anything is behind it. Kairos does not check signatures as we need, so Kyverno must ([ADR-0025](../adr/0025-let-kyverno-check-every-image-that-upgrades-a-cluster-node.md)) |
+| 3 | EN3 | Forgejo, OpenBao, backup store, release runner, test runner, deploy runner. At the end the seed is destroyed | A key exists before anything is signed with it, and a restore works before the seed goes |
+| 4 | EN13 | WireGuard and Guacamole on the island, second road for alerts | Can be built beside 3. The way to repair comes before the door is closed |
+| 5 | EN5 | SPIRE: root server, cluster servers, agents | The management entrance and the road for logs need its certificates |
+| 6 | EN14 | Privileged directory | Can be built beside 5. The privileged Keycloak reads its accounts there |
+| 7 | EN4 | Privileged Keycloak, everyday Keycloak, NetBird, management entrance. Then all other ways in are closed | The everyday Keycloak signs its own administrators in with the privileged one, and NetBird uses the everyday one |
+| 8 | EN6 | VictoriaMetrics and VictoriaLogs, telemetry gateway with its Envoy, Collector on each node, vmalert, Alertmanager, ntfy, and Perses at the end | Alerts come before screens. All but Perses can be built beside 7, because analysts sign in at the management entrance |
+| 9 | EN7, EN15 | Nautobot, midPoint | Neither is ever exposed. midPoint takes over what people did by hand |
+| 10 | EN8, EN9, first part of EN18 | Tetragon and Hubble in observe mode, Suricata if somebody looks after it. Checks of the caller in each service, OPA where users or data matter. False credentials | Without 8, nobody sees what they report |
+| 11 | EN10, EN16, EN17 | The same controls now refuse, zone by zone. Suspension controller. SPIRE for administrators' computers | Watched for a full business cycle first |
+| 12 | EN11, EN12, second part of EN18 | Intent exporter and Batfish. Chaos Mesh and the closed range. False services, if a trial helps | Only what holds is automated |
+
+**Four services start small, and grow later.** They are needed before the enabler that tests them in full:
+
+| Service | Starts in | With | In full from |
+| :-- | :-- | :-- | :-- |
+| **Outbound proxy** | EN2 | A short list: updates for OPNsense and sources for builds. In EN4 also the sign-in service of the organisation, in EN6 the wake-up calls for iPhones | EN10, for all workloads (EDG-05) |
+| **Kyverno** | EN2 | Host images only. In EN3 also signed images, which it reports first | EN10, for everything that starts |
+| **Backup store** | EN3 | The first machine of the Telemetry zone, reachable only to add copies (TEL-04) | EN6, with the rest of the zone |
+| **OPA** | EN9 | Users and data | EN16 for suspended identities, EN17 for devices |
+
+Until EN5, there is no SPIRE. The outbound proxy then has a certificate that was placed when its machine was created, as the entrance of Telemetry has ([ADR-0024](../adr/0024-put-envoy-on-the-telemetry-road.md)). This is our own suggestion, and is not tested.
 
 ## Where the runway can stop
 
