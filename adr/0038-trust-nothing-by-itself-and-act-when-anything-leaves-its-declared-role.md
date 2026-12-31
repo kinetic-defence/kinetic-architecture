@@ -158,7 +158,7 @@ Somebody has to check the first proof. "Nothing is trusted" therefore means a sh
 - **Misuse inside the role.** A stolen Keycloak that issues a wrong token does what it always does. Only a second look helps, for example at OPA ([ADR-0033](0033-separate-identity-management-from-access-management.md)).
 - **An attacker in the kernel** can hide from Tetragon and Cilium on that machine.
 
-**Follows from this decision:** principles P2 and P3 (they hold for KINETIC's own parts as well), ADR-0017 (calls inside a cluster), CTL-01 to CTL-03, a page with the roles, the Kernel, Network and Control layers, sections 5 to 8, risk R5, the gates of EN8 and EN10, and the C4 model. None of these has been changed yet. The principles change once, together with the other decisions on identity.
+**Follows from this decision:** principles P2 and P3 (they hold for KINETIC's own parts as well), ADR-0017 (calls inside a cluster), CTL-01 to CTL-03, a page with the roles, the Kernel, Network and Control layers, sections 5 to 8, risk R5, the gates of EN8 and EN10, and the C4 model. The principles are changed. The rest is not yet.
 
 ## Verification
 

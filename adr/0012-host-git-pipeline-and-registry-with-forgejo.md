@@ -6,6 +6,8 @@ Date: 2026-12-24
 
 Accepted
 
+Amended by [37. Treat every change as hostile until it has passed the gates](0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md)
+
 ## Context
 
 [ADR-0002](0002-nautobot-is-the-network-source-of-truth.md) gives Git all policy except network facts, and [ADR-0005](0005-ci-pipeline-not-awx.md) lets a pipeline deploy it. Neither names a product. Three roles are open: a place for repositories and approvals, a pipeline, and a registry for signed artefacts.

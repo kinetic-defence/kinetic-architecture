@@ -14,7 +14,7 @@ This repository holds the architecture: principles, requirements, decisions, C4 
 - **Next: examples to try.** Once the prototype can demonstrate the architecture, tangible examples that people can try out will be released.
 - **Ambition: the missing glue code.** We also aim to build all the glue code for integrations that are not in place today. [Where our own code is needed](arc42/08-integration.md#where-our-own-code-is-needed) lists what we have found so far.
 
-The design is a first draft, 26 December 2026. The maintainer has decided on ADRs 0001 to 0028, 0030, 0033, 0034, 0038 and 0039: 31 are accepted, 0003 is superseded and 0013 is rejected. ADRs 0029, 0031, 0032 and 0035 to 0037 are proposed. Only the runway shows where they would fit. Some connections were [tried on throwaway machines](arc42/08-integration.md#what-the-first-test-showed).
+The design is a first draft, 26 December 2026. The maintainer has decided on ADRs 0001 to 0039: 37 are accepted, 0003 is superseded and 0013 is rejected. The layers, requirements and the C4 model do not show ADRs 0029 to 0039 in full yet ([what is missing](arc42/11-risks-and-technical-debt.md#113-technical-debt)). Some connections were [tried on throwaway machines](arc42/08-integration.md#what-the-first-test-showed).
 
 ## Principles
 
@@ -22,7 +22,7 @@ The design is a first draft, 26 December 2026. The maintainer has decided on ADR
 - **Our own code is Rust.** Policy and configuration keep the language of the project that reads them ([ADR-0007](adr/0007-write-our-own-code-only-in-rust.md)).
 - **Independent layers.** One failed layer or stolen credential must not open a second layer.
 
-[Section 4](arc42/04-solution-strategy.md) has all nine.
+[Section 4](arc42/04-solution-strategy.md) has all eleven.
 
 **Want to build it?** [How the parts connect](arc42/08-integration.md) says which joints are proven, and the [architectural runway](arc42/07-runway.md) says what to build first.
 

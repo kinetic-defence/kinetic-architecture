@@ -6,6 +6,8 @@ Date: 2026-12-24
 
 Accepted
 
+Amended by [32. Give end-user devices their own identity, starting with Linux administrator workstations](0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)
+
 ## Context
 
 SPIRE gives each workload a name and a certificate. A **trust domain** is the set of names that one root of trust can issue. Three questions were open: how many trust domains, how a machine proves itself, and how long an identity lives.

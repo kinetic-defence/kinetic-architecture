@@ -4,7 +4,9 @@ Date: 2026-12-30
 
 ## Status
 
-Proposed
+Accepted
+
+Amends [14. One SPIFFE trust domain per environment](0014-one-spiffe-trust-domain-per-environment.md): devices get a trust domain of their own
 
 ## Context
 
@@ -18,7 +20,7 @@ We assume that any end-user device may already be compromised. No tool on the de
 
 ## Decision
 
-**A device has an identity of its own, rooted in its TPM. A management interface accepts a person only together with a known device. Linux administrator workstations come first.**
+**A device has an identity of its own, rooted in its TPM. A management interface accepts a person only together with a known device. Linux administrator workstations come first, at EN17 of the [runway](../arc42/07-runway.md#six-more-enablers). If a normal browser cannot show the identity from SPIRE, a certificate in the TPM takes its place.**
 
 ```mermaid
 flowchart LR
@@ -90,7 +92,7 @@ It could replace a separate key in the *everyday* realm. Today it is pre-alpha, 
 - **Preparing each device.** An internal certificate authority must sign its TPM key before it can be used. It is one more root of trust to protect.
 - **Not every TPM works.** SPIRE needs the manufacturer's certificate in the TPM, and its documentation says that some firmware TPMs have none. Check the models before buying or enrolling.
 - **Watching a computer that a person uses is monitoring of staff.** Legal advice, and talks with those who represent the staff, come before the first installation.
-- **A broken workstation stops an administrator.** Each needs a second listed device, or access to a shared one. The emergency way in must need neither.
+- **A broken workstation stops an administrator.** Each needs a second listed device, or access to a shared one. The emergency way in needs neither: the island of [ADR-0034](0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md) has its own short list of WireGuard keys, apart from Nautobot and SPIRE.
 
 **Not solved:**
 
@@ -100,7 +102,7 @@ It could replace a separate key in the *everyday* realm. Today it is pre-alpha, 
 - **Windows and macOS.** Section 3 lists Windows as not covered yet, and this record does not change that. Linux Hello is for Linux only, and the Tetragon set-up described here is too.
 - **Everyday devices and phones.** They keep access to applications only, as in ADR-0030.
 
-**Would change if accepted:** sections 2, 3 and 5 to 8, the Kernel, Identity and Edge layers, ADR-0014's list of trust domains, the ownership table, the runway (after EN4, EN7 and EN9), and the C4 model. None of these has been changed yet.
+**Follows from this decision:** sections 2, 3 and 5 to 8, the Kernel, Identity and Edge layers, the ownership table, the runway (after EN4, EN7 and EN9), and the C4 model. None of these has been changed yet.
 
 ## Verification
 
@@ -114,9 +116,9 @@ Nothing has been built or tested. Show, in this order, that:
 6. a virtual security key cannot be registered in the privileged realm;
 7. stopping Tetragon as root raises an alert within a time that is measured;
 8. a workstation is installed again and back in use, with the time written down;
-9. the emergency way in works without any listed device.
+9. the emergency way in works with Nautobot and SPIRE switched off, from a computer whose key is on the island's own list.
 
-Checks 1 to 6 become numbered requirements if this record is accepted.
+Checks 1 to 6 still have to become numbered requirements.
 
 ## Sources
 

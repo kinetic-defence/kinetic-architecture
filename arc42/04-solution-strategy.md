@@ -1,7 +1,7 @@
 ---
 type: architecture
 scope: Architecture
-subject: "arc42 section 4: seven layers, nine principles, and reuse before own code"
+subject: "arc42 section 4: seven layers, eleven principles, and reuse before own code"
 artifact: arc42-04-solution-strategy
 status: draft
 owner: "@atterdag"
@@ -85,30 +85,34 @@ A principle settles a discussion before it starts.
 | ID | Principle | Consequence |
 | :-- | :-- | :-- |
 | P1 | Separate decision from enforcement | Enforcement continues when the management systems are down |
-| P2 | Identity, not location | An address never grants access by itself |
-| P3 | Default deny, in and out | Every allowed flow is listed and has an owner |
+| P2 | Identity is the perimeter | An address never grants access by itself. KINETIC's own parts must prove who they are too ([ADR-0033](../adr/0033-separate-identity-management-from-access-management.md)) |
+| P3 | Nothing is trusted by itself | Default deny, in and out: everything has a declared role, and all else is refused. Every allowed flow is listed and has an owner. Whoever leaves the role must prove itself again ([ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md), [ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md)) |
 | P4 | Independent layers | One stolen credential must not open two layers |
 | P5 | Fail closed where the risk warrants it | Written down for each component ([ADR-0016](../adr/0016-fail-closed-fail-static-or-fail-loud.md)) |
-| P6 | Policy is reviewed code | An emergency change goes back to its source of truth |
+| P6 | Every change is hostile until it has passed the gates | Policy is reviewed code, and only systems deploy. An emergency change goes back to its source of truth ([ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md)) |
 | P7 | Open source | A component without an OSI-approved licence needs its own ADR |
 | P8 | Reuse first | Our own code is mainly glue between open-source projects ([ADR-0006](../adr/0006-reuse-open-source-projects-and-write-mainly-glue-code.md)) |
 | P9 | Own code in Rust | Policy and configuration keep the language of the project that reads them ([ADR-0007](../adr/0007-write-our-own-code-only-in-rust.md)) |
+| P10 | Identity management apart from access management | One says who exists and what they are entitled to, the other decides at each request. No product, credential or administrator does both ([ADR-0033](../adr/0033-separate-identity-management-from-access-management.md)) |
+| P11 | Buy time, and stay in control | An intruder is slowed and watched, while we decide and recover ([ADR-0036](../adr/0036-slow-watch-and-steer-an-intruder-instead-of-only-refusing.md)) |
 
 Which principle serves which [quality goal](01-introduction-and-goals.md#14-quality-goals)?
 
 | | Independence | Verifiability | Continuity | Operability |
 | :-- | :-: | :-: | :-: | :-: |
 | P1 Decision apart from enforcement | ● | | ● | |
-| P2 Identity, not location | ● | ● | | |
-| P3 Default deny | ● | ● | | |
+| P2 Identity is the perimeter | ● | ● | | |
+| P3 Nothing trusted by itself | ● | ● | | |
 | P4 Independent layers | ● | | ● | |
 | P5 Fail closed where warranted | ● | ● | against | |
-| P6 Reviewed code | | ● | | ● |
+| P6 Changes pass the gates | | ● | | ● |
 | P7 Open source | | ● | | ● |
 | P8 Reuse first | | | | ● |
 | P9 Own code in Rust | | ● | | ● |
+| P10 Identity apart from access management | ● | ● | | against |
+| P11 Buy time | | | ● | |
 
-P5 works *against* continuity: refusing is safer, and it also stops work. That is why ADR-0016 decides it for each kind of component.
+P5 works *against* continuity: refusing is safer, and it also stops work. That is why ADR-0016 decides it for each kind of component. P10 works against operability: it needs more systems and more administrators.
 
 ## 4.4 Reuse, and connect with Rust
 

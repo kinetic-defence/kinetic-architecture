@@ -46,7 +46,7 @@ flowchart LR
 
 | Proof | Checked by | Stops |
 | :-- | :-- | :-- |
-| A key on a listed computer | WireGuard, with a fixed list and no control server | Everybody on the internet. Guacamole itself is never visible there |
+| A key on a listed computer | WireGuard, with a fixed list of the island's own and no control server. It is not the list of devices in Nautobot ([ADR-0032](0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)) | Everybody on the internet. Guacamole itself is never visible there |
 | A password | Guacamole, in its own database | Somebody who has the computer |
 | A one-time code (TOTP) | Guacamole | Somebody who has the computer and the password |
 

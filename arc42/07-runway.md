@@ -246,9 +246,9 @@ Gate 3 is also tried while Perses is stopped: a warning must not depend on the s
 
 Questions 3 and 4 count before the first run of an autonomous attacker ([ADR-0022](../adr/0022-test-every-layer-continuously-in-three-ways.md)). Without such an attacker, the first two are enough.
 
-## Proposed: six more enablers
+## Six more enablers
 
-ADRs 0029, 0031, 0032, 0036 and 0037 are proposed and not accepted. ADRs 0030, 0033, 0034, 0038 and 0039 are accepted. **This section shows where they would fit, so that the order can be judged together with the decisions.** The twelve enablers above stay as they are. The numbers 13 to 18 are names, and not the order.
+ADRs 0029 to 0039 came after the twelve enablers above, and are accepted. **This section shows the six enablers that they add, with a dashed border, and where they fit in the order.** The twelve stay as they are, and no picture above shows the six yet. The numbers 13 to 18 are names, and not the order.
 
 ```mermaid
 flowchart LR
@@ -280,7 +280,7 @@ EN10 to EN12 follow as before, and are left out here.
 - **The directory comes before Keycloak, and midPoint after it.** The privileged realm needs accounts, and administrators of midPoint sign in through that realm. If midPoint had to come first, each would wait for the other. So two people make the first few privileged accounts by hand in EN14, and midPoint takes them over in EN15.
 - **Suspension comes late.** It needs the places that refuse (EN9), a known normal state (EN8), and the relation between a person and their accounts (EN15). Before that, a person suspends by hand.
 - **Devices need three things:** the list of devices (EN7), the realm of administrators (EN4) and the check of calls (EN9).
-- **Decoys can start early.** False credentials need only the road to a person (EN6), and cost little. The labyrinth waits for EN16, because an intruder is led there only after everything real is closed.
+- **Decoys can start early.** False credentials need only the road to a person (EN6), and cost little. False services and the labyrinth wait for EN16, because an intruder is led on only after everything real is closed. They are built only if the closed range shows that they slow an attacker.
 - **AI agents wait for EN15 and EN9.** Before that they would have no owner on record, and nobody would check their calls.
 
 ### Test these first, as part of EN1
@@ -304,7 +304,7 @@ Five doubts can overturn a decision. Each can be tried on throwaway machines, wi
 | **EN15. Govern identities** ([ADR-0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md)) | EN4 | Is a leaver closed in both chains in one run? | Are midPoint's own credentials unable to open privileged access? | Does a run that closes too many accounts stop? | Does an agent without an owner get no token? |
 | **EN16. Suspend and reauthorise** ([ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md)) | EN8, EN9, EN15 | Is each kind of identity refused at its next request? | Does each level give trust back only in its own way? | Did it watch for a full business cycle first? | Can the controller change nothing else? |
 | **EN17. Device identity** ([ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)) | EN4, EN7, EN9 | Is a valid session refused from a device that is not listed? | Does a copied disk give no identity? | Is Tetragon's silence noticed? | Have those who represent the staff been heard? |
-| **EN18. Decoys** ([ADR-0036](../adr/0036-slow-watch-and-steer-an-intruder-instead-of-only-refusing.md)) | EN6, and EN16 for the labyrinth | Does a used false credential reach a person in time? | Can nothing real be reached from a decoy? | Does the attacker in the closed range need longer with decoys? | Do other alerts still arrive while decoys are flooded? |
+| **EN18. Decoys** ([ADR-0036](../adr/0036-slow-watch-and-steer-an-intruder-instead-of-only-refusing.md)) | EN6 for false credentials. EN16 for false services and the labyrinth | Does a used false credential reach a person in time? | Can nothing real be reached from a decoy? | Does the attacker in the closed range need longer with decoys? | Do other alerts still arrive while decoys are flooded? |
 
 After EN6, question 3 of EN13 is asked again: the same alerts must then also arrive through Alertmanager and ntfy.
 
@@ -314,7 +314,7 @@ After EN6, question 3 of EN13 is asked again: the same alerts must then also arr
 
 The runway gives the order, and not the dates. What comes now, next and later is in the [intentional architecture](04-intentional-architecture.md#now-next-later). The tasks are issues in the implementation repositories, and not here. For a plan, each enabler becomes one piece of work with an owner, its four questions as the definition of done, and the enablers that it needs as its only dependencies. Dates follow from the team and the budget.
 
-A gate also judges the *product*. [ADR-0035](../adr/0035-judge-each-product-by-the-capability-that-it-provides.md) proposes that this does not end when the gate opens: each product is judged again at every new version, every three months and every year.
+A gate also judges the *product*. [ADR-0035](../adr/0035-judge-each-product-by-the-capability-that-it-provides.md) decides that this does not end when the gate opens: a product in use is judged again at every new version, every three months and every year.
 
 ## Where the runway can stop
 

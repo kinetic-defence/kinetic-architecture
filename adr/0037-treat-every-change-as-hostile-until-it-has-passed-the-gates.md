@@ -4,7 +4,9 @@ Date: 2026-12-30
 
 ## Status
 
-Proposed
+Accepted
+
+Amends [12. Host Git, the pipeline and the registry with Forgejo](0012-host-git-pipeline-and-registry-with-forgejo.md): three groups of runners in place of two
 
 ## Context
 
@@ -14,7 +16,7 @@ KINETIC already has much of the answer. Forgejo records a second approval and te
 
 1. **The principle is not written down.** So it is not clear that it holds for infrastructure code, policy and dependencies as well as for applications.
 2. **A signature says who built something, and not what went into it.** The threat model answers this attack first at admission, which is late.
-3. **The third group of runners** has no record. A test showed that it is needed ([finding 2](../arc42/08-integration.md#2-the-signer-shares-a-room-with-unapproved-code)).
+3. **The third group of runners** had no record. A test showed that it is needed ([finding 2](../arc42/08-integration.md#2-the-signer-shares-a-room-with-unapproved-code)).
 
 ## Decision
 
@@ -59,7 +61,7 @@ The **list of contents** is called an SBOM. The **record of origin** (*provenanc
 
 ### Three groups of runners
 
-This adds to ADR-0012, which has two.
+ADR-0012 had two: test and deploy. The release group is new, because whoever signs must never have run a proposed change, and must not be able to deploy.
 
 | Group | May | May never |
 | :-- | :-- | :-- |
@@ -110,7 +112,7 @@ This adds to ADR-0012, which has two.
 - **Forgejo itself.** Its administrator can change what looks approved (risk R14). Signing in OpenBao limits this, and does not end it.
 - **A flaw that nobody knows yet.** Only the limits at run time help.
 
-**Would change if accepted:** ADR-0012 (a third group), principle P6, the Kernel and Intent layers, the threat model's row on supply chain attacks, sections 5 to 8, risks R2 and R14, the gates of EN3 and EN10, and the C4 model. None of these has been changed yet.
+**Follows from this decision:** principle P6, the Kernel and Intent layers, the threat model's row on supply chain attacks, sections 5 to 8, risks R2 and R14, the gates of EN3 and EN10, and the C4 model. The principles are changed. The rest is not yet.
 
 ## Verification
 
@@ -125,7 +127,7 @@ One part was tested on throwaway machines: only the release workflow on the prot
 7. a harmful program that passed all gates on purpose is stopped or seen at run time;
 8. an AI agent's approval does not count.
 
-Checks 1 to 5 and 8 become numbered requirements if this record is accepted.
+Checks 1 to 5 and 8 still have to become numbered requirements.
 
 ## Sources
 

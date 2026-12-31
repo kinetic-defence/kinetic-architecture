@@ -4,7 +4,7 @@ Date: 2026-12-30
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
@@ -22,7 +22,7 @@ The usual answer is to *delete* something: the account, the registration, the de
 
 ## Decision
 
-**A violation breaks the trust chain: the identity is marked as suspended, and every enforcer refuses it until it has been reauthorised. Nothing is deleted. How trust is established again depends on the violation.**
+**A violation breaks the trust chain: the identity is marked as suspended, and every enforcer refuses it until it has been reauthorised. Nothing is deleted. How trust is established again depends on the violation. Automatic suspension starts at EN16 of the [runway](../arc42/07-runway.md#six-more-enablers), and until then people suspend by hand.**
 
 ```mermaid
 flowchart LR
@@ -80,7 +80,7 @@ flowchart LR
 3. **OPA fetches the list, and Envoy asks OPA for each request.** So a suspension counts at the next request, although the certificate or token is still valid.
 4. **Level 1 needs no person.** Keycloak writes the time of the last real sign-in into its tokens (`auth_time`). OPA accepts a token again when that time is later than the suspension. Renewing a token does not change it, so an open session does not help.
 5. **Levels 2 and 3 end in Git.** The reauthorisation names the suspension, and is approved by a person who is neither the suspect nor the owner. The controller removes an entry only with such an approval.
-6. **A suspension follows the chain.** By default it covers one identity in one realm ([ADR-0030](0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md)). From level 2 it covers all accounts of that person, and every AI agent that acts for them. [ADR-0031](0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md) proposes where that relation is kept.
+6. **A suspension follows the chain.** By default it covers one identity in one realm ([ADR-0030](0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md)). From level 2 it covers all accounts of that person, and every AI agent that acts for them. [ADR-0031](0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md) says where that relation is kept.
 
 ### Where the chain can be closed
 
@@ -149,12 +149,12 @@ This follows [ADR-0016](0016-fail-closed-fail-static-or-fail-loud.md).
 
 - **Calls inside a cluster.** They go through Cilium, which does not ask OPA ([ADR-0017](0017-use-cilium-service-mesh-between-services.md)). [ADR-0039](0039-let-the-called-service-check-the-identity-of-its-caller.md) decides that the called service checks the identity itself, which closes this gap once it is built. Until then, a suspended service can still call its neighbours, and a person must refuse it with a rule in Git.
 - **Cluster nodes.** Envoy sees the workload and not the machine below it. A person empties the node, and evicts it in SPIRE, so that it must attest again. SPIRE can also ban a node, which prevents that.
-- **An administrator's computer** is known by its private network address. A router that hides addresses (*masquerade*) breaks that link. [ADR-0032](0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md) proposes an identity for the device.
+- **An administrator's computer** is known by its private network address. A router that hides addresses (*masquerade*) breaks that link. [ADR-0032](0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md) gives the device an identity, from EN17 on.
 - **Programs with their own session,** such as Forgejo, and access without HTTP, such as SSH. An Envoy in front covers the first. For the second, closing the private network cuts the way there, and has not been tested.
 - **Long connections.** Envoy asks when a request starts. A stream that is already open continues, so it needs a longest duration.
 - **A new copy of a service while Platform is down** has no list, and refuses. A copy of the list in each cluster would solve it.
 
-**Would change if accepted:** the Telemetry, Control and Edge layers, sections 5 to 8, the flow matrix, risks R1 and R7, a new risk for false suspensions, the runway (after EN8, EN9 and the governance of ADR-0031), and the C4 model. None of these has been changed yet.
+**Follows from this decision:** the Telemetry, Control and Edge layers, sections 5 to 8, the flow matrix, risks R1 and R7, a new risk for false suspensions, the runway (after EN8, EN9 and the governance of ADR-0031), and the C4 model. None of these has been changed yet.
 
 ## Verification
 
@@ -171,7 +171,7 @@ Nothing has been built or tested. Before this counts as working, show that:
 9. closing each place alone stops a chain that passes it, and the credentials of one helper change nothing in another place;
 10. each level has been practised once for each kind of identity, with the time written down.
 
-Checks 1 to 5 become numbered requirements if this record is accepted.
+Checks 1 to 5 still have to become numbered requirements.
 
 ## Sources
 
