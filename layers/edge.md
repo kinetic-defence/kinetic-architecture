@@ -31,6 +31,7 @@ Expose as little as possible, and verify every user and request that enters.
 |  | [NetBird](https://netbird.io/) | The only daily path towards management interfaces, over WireGuard. It opens none by itself | BSD-3-Clause; AGPL-3.0 for the management, signal and relay services | Added |
 |  | [FreeRADIUS](https://www.freeradius.org/) | Admits wired and wireless clients to the network | GPL-2.0 | Initial |
 |  | [Apache Guacamole](https://guacamole.apache.org/) | **Out-of-band road:** opens consoles when the identity services are down. Stands on an island of its own, behind its own WireGuard tunnel. Not for daily administration ([ADR-0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md)) | Apache-2.0 | Added |
+|  | [Teleport](https://goteleport.com/) | **Privilege gate (proposed):** the only daily path from the private network to a management interface. Records sessions, ends access by itself, and stores no console password. A candidate under [ADR-0035](../adr/0035-judge-each-product-by-the-capability-that-it-provides.md); proposed in [ADR-0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md) | **AGPL-3.0 for the source. The Community binaries from version 16 are commercial and restricted. See ADR-0041** | Proposed |
 
 Envoy also stands at the **management entrance**. It lets a person through only together with a listed device ([ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)).
 
@@ -60,6 +61,10 @@ None is implemented yet. EDG-03 was [tried on throwaway machines](../arc42/08-in
 | EDG-14 | The out-of-band island holds no password of a console, reaches only listed consoles and the receivers of its events, and cannot be reached from any zone ([ADR-0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md)) | Search its database and settings, and try connections in both directions |
 | EDG-15 | Each connection, sign-in attempt and silence of the island reaches a phone within a minute, over two separate roads, and is repeated until a person confirms ([ADR-0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md)) | Cause each of them, also with Telemetry switched off and with a silence set in Alertmanager |
 | EDG-16 | A management interface accepts a person only together with a listed device that belongs to them ([ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)) | Use a valid session from an unlisted device, from somebody else's, and from a suspended one |
+| EDG-17 | A management interface opens through the privilege gate with no stored password of the console ([ADR-0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md). Proposed, not built) | Search the gate and the interfaces for stored credentials |
+| EDG-18 | Every session through the privilege gate is recorded, reaches Telemetry, and ends within its set time ([ADR-0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md). Proposed, not built) | Open a session, let it end, and find the record |
+| EDG-19 | An emergency opening of a privileged account needs a second person's approval, and ends on its own ([ADR-0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md). Proposed, not built) | Ask one, approve it as a second person, and wait for the end |
+| EDG-20 | When the privilege gate is down, administration stops but the out-of-band road still works ([ADR-0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md). Proposed, not built) | Stop the gate, and use the island |
 
 ## When it fails
 
@@ -72,6 +77,7 @@ None is implemented yet. EDG-03 was [tried on throwaway machines](../arc42/08-in
 | Outbound proxy is down | Nothing gets out. Run at least two |
 | NetBird is down | Remote administration stops. Named people use the out-of-band road |
 | The out-of-band road is down | Nobody notices in daily work, so its silence raises an alert |
+| The privilege gate is down (proposed) | Administration stops. Named people use the out-of-band road ([ADR-0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md)) |
 
 ## Limits
 
@@ -81,6 +87,7 @@ None is implemented yet. EDG-03 was [tried on throwaway machines](../arc42/08-in
 - A WAF reduces known attack patterns. It does not fix a vulnerable application.
 - The outbound proxy knows names, not intentions. Data can still leave through a destination that is allowed.
 - A proxy that resolves names must refuse private and metadata addresses after resolving. This is configuration that we must test.
+- The privilege gate, if accepted, joins the parts whose flaw would touch the privileged chain: it sits between every administrator and every management interface ([ADR-0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md)).
 
 ## Open questions
 

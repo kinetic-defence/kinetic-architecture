@@ -63,6 +63,7 @@ Each important decision has an **architecture decision record** (ADR): a short n
 | [0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md) | Trust nothing by itself, and act when anything leaves its declared role | Accepted |
 | [0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md) | Let the called service check the identity of its caller | Accepted |
 | [0040](../adr/0040-show-every-gap-between-the-architecture-and-what-runs-in-a-console-of-our-own.md) | Show every gap between the architecture and what runs in a console of our own | Accepted |
+| [0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md) | Let Teleport carry the daily privileged access, under the privilege gate | Proposed |
 
 ### How they depend on each other
 
@@ -163,6 +164,9 @@ flowchart BT
     A40 --> A27
     A40 --> A35
     A40 --> A37
+    A41["0041<br/>Teleport,<br/>privilege gate"] --> A30
+    A41 --> A35
+    A41 --> A34
     classDef k fill:#1D4ED8,stroke:#162436,color:#FFFFFF
     classDef n fill:#475569,stroke:#162436,color:#FFFFFF
     classDef d fill:#162436,stroke:#A5C0FF,color:#FFFFFF
