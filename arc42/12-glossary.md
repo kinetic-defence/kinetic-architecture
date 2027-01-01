@@ -89,6 +89,8 @@ Part of the [arc42 documentation](README.md).
 | Pipeline, runner | The automatic steps that test and build a change, and the machine that performs them |
 | Planted marker | A harmless file or record with a unique text. Reading it proves that an attacker got that far |
 | Policy decision and enforcement | Deciding whether something is allowed, and carrying out that decision. KINETIC keeps them apart |
+| Privileged access management (PAM) | Products and rules that give administrators access without stored secrets: sessions that are recorded, access that ends by itself, and openings that a second person approves |
+| Privilege gate | The proposed single daily path from the private network to a management interface, where sessions are recorded and access ends ([ADR-0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md)) |
 | Push message | A message that appears on a phone without the person asking for it |
 | Proxy | A program that stands between two others and passes, checks or refuses what they send |
 | Pull request | A proposed change that others can read, test and approve before it counts. GitLab calls it a merge request |
