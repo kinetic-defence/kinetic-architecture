@@ -60,6 +60,8 @@ The [seven layers](04-solution-strategy.md#42-seven-independent-layers) are the 
 | **6. Change** | Let nothing in that has not passed the gates, and let only systems deploy | Forgejo, OpenBao, cosign, Trivy, Gitleaks, Flux, Kairos, OpenTofu, Ansible, Batfish | 0002, 0004, 0005, 0009, 0011, 0012, 0037 | EN2, EN3, EN11 |
 | **7. Recover** | Get in, and start again, when all else is down | Guacamole on a separate road, the seed, backups | 0023, 0034 | EN2, EN3, EN13 |
 
+The **gap console** ([ADR-0040](../adr/0040-show-every-gap-between-the-architecture-and-what-runs-in-a-console-of-our-own.md)) belongs to none of the seven. It shows how much of each is there, and what is missing.
+
 The runway's first and last enabler belong to all: EN1 asks whether the parts fit, and EN12 shows that the second barrier holds.
 
 ## Where the decisions still disagree

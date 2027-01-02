@@ -89,7 +89,7 @@ Compared from documentation on 2026-12-31. None was installed or tested.
 
 **Harder:** Requirements need a form that a program can read. Each check has to be kept in step with its requirement. A console that shows much green invites trust that it has not earned, so rule 2 matters most.
 
-**Follows from this decision, and not done yet:** the project table of the Intent layer, the list of our own code in section 8, the building blocks and the C4 model, a place on the runway, and a joint for each source that the console reads.
+**Follows from this decision:** INT-23, the Intent layer, the list of our own code and four joints in section 8, the building blocks and the C4 model, a flow between two zones, gate 4 of EN6, and risk R30.
 
 ## Verification
 

@@ -166,11 +166,13 @@ Question 3 needs the backup store, so it is built here, as the first machine of 
 | 1 | Is the gateway closed to a workload that has a certificate but is not listed, and is no sender or reader able to delete an event? | TEL-06, J30 |
 | 2 | Is a silent source noticed, also when the whole zone is silent, and do events arrive after a broken connection? | TEL-03, TEL-07 |
 | 3 | Does a test alert reach a named person, with a written action, within the set time? | TEL-02, TEL-09 |
-| 4 | Has a scheduled restore succeeded? | TEL-05 |
+| 4 | Has a scheduled restore succeeded, and does the gap console list every requirement without calling a mere setting "Shown"? | TEL-05, INT-23 |
 
 For three attacks in the [threat model](08-threat-model.md), a person *is* the second barrier: password spraying, stolen tickets, and misuse of a service identity. Gate 3 is what protects against them. The time limit is not set yet. We suggest to measure first, and then to stay far below three hours.
 
 Gate 3 is also tried while Perses is stopped: a warning must not depend on the screens ([ADR-0027](../adr/0027-show-telemetry-with-perses-and-alert-with-vmalert.md)). Analysts' sign-in (J44) is tested here. So is Wazuh (J35), if it is wanted.
+
+The **gap console** ([ADR-0040](../adr/0040-show-every-gap-between-the-architecture-and-what-runs-in-a-console-of-our-own.md)) starts here, because its answers come from the stores. From then on, it shows at each gate which requirements still lack evidence. It gives no gate its "yes": people do that, with a link to the evidence. Before EN6 it can run on one computer alone, and judges only that computer.
 
 ### EN7. Count the network
 
@@ -349,13 +351,13 @@ The enablers say *what* must be true. This table says which *services* come firs
 | 5 | EN5 | SPIRE: root server, cluster servers, agents | The management entrance and the road for logs need its certificates |
 | 6 | EN14 | Privileged directory | Can be built beside 5. The privileged Keycloak reads its accounts there |
 | 7 | EN4 | Privileged Keycloak, everyday Keycloak, NetBird, management entrance. Then all other ways in are closed | The everyday Keycloak signs its own administrators in with the privileged one, and NetBird uses the everyday one |
-| 8 | EN6 | VictoriaMetrics and VictoriaLogs, telemetry gateway with its Envoy, Collector on each node, vmalert, Alertmanager, ntfy, and Perses at the end | Alerts come before screens. All but Perses can be built beside 7, because analysts sign in at the management entrance |
+| 8 | EN6 | VictoriaMetrics and VictoriaLogs, telemetry gateway with its Envoy, Collector on each node, vmalert, Alertmanager, ntfy, and at the end Perses and the gap console | Alerts come before screens. All but these two can be built beside 7, because analysts sign in at the management entrance |
 | 9 | EN7, EN15 | Nautobot, midPoint | Neither is ever exposed. midPoint takes over what people did by hand |
 | 10 | EN8, EN9, first part of EN18 | Tetragon and Hubble in observe mode, Suricata if somebody looks after it. Checks of the caller in each service, OPA where users or data matter. False credentials | Without 8, nobody sees what they report |
 | 11 | EN10, EN16, EN17 | The same controls now refuse, zone by zone. Suspension controller. SPIRE for administrators' computers | Watched for a full business cycle first |
 | 12 | EN11, EN12, second part of EN18 | Intent exporter and Batfish. Chaos Mesh and the closed range. False services, if a trial helps | Only what holds is automated |
 
-**Four services start small, and grow later.** They are needed before the enabler that tests them in full:
+**Five services start small, and grow later:**
 
 | Service | Starts in | With | In full from |
 | :-- | :-- | :-- | :-- |
@@ -363,6 +365,7 @@ The enablers say *what* must be true. This table says which *services* come firs
 | **Kyverno** | EN2 | Host images only. In EN3 also signed images, which it reports first | EN10, for everything that starts |
 | **Backup store** | EN3 | The first machine of the Telemetry zone, reachable only to add copies (TEL-04) | EN6, with the rest of the zone |
 | **OPA** | EN9 | Users and data | EN16 for suspended identities, EN17 for devices |
+| **Gap console** | EN6 | The layers that exist by then. A layer is connected when its enabler begins | EN12, with all seven layers |
 
 Until EN5, there is no SPIRE. The outbound proxy then has a certificate that was placed when its machine was created, as the entrance of Telemetry has ([ADR-0024](../adr/0024-put-envoy-on-the-telemetry-road.md)). This is our own suggestion, and is not tested.
 

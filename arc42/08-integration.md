@@ -27,12 +27,12 @@ A **joint** is a place where one product must understand another. Most products 
 
 ## The short answer
 
-**The chosen products fit together, and no accepted decision has to be reversed.** Six need an addition. We looked at 82 joints in documentation, and tried ten of them on throwaway machines, two only in part. Thirty joints came with ADRs 0029 to 0039, and most of the doubt is there.
+**The chosen products fit together, and no accepted decision has to be reversed.** Six need an addition. We looked at 86 joints in documentation, and tried ten of them on throwaway machines, two only in part. Thirty joints came with ADRs 0029 to 0039, four with ADR-0040, and most of the doubt is there.
 
 1. **One joint fails.** Kairos' own check does not accept our signatures, so Kyverno must check host images ([finding 1](#1-one-signature-has-four-readers)). **Test eighteen more joints before building on them.** [When to test them](#when-to-test-the-doubtful-joints) gives the order.
 2. **Eight parts wait for each other.** None of them can be the first to start. A temporary *seed* solves it ([ADR-0023](../adr/0023-start-from-a-temporary-seed-and-rebuild-from-it.md)).
 3. **The Telemetry zone cannot fetch a certificate** under its own rules, so it gets one when its machines are created ([ADR-0024](../adr/0024-put-envoy-on-the-telemetry-road.md)).
-4. **Little code of our own is needed:** the intent exporter, a client for Batfish, and the suspension controller. Two more are possible: one to judge test results, and one between midPoint and Keycloak.
+4. **Little code of our own is needed:** the intent exporter, a client for Batfish, the suspension controller, and the gap console. Two more are possible: one to judge test results, and one between midPoint and Keycloak.
 5. **Three roads of the new parts are still open** ([finding 9](#9-the-new-parts-leave-three-roads-open)).
 
 ## How to read a joint
@@ -53,12 +53,12 @@ In the tables, "A → B" means that A opens the connection. "Proof" answers ques
 | State | Joints | Meaning | What to do |
 | :-- | :-- | :-- | :-- |
 | Built in | 10 | The products are made to work together, and document it | Switch it on |
-| Configure | 47 | Documented, with settings or a condition that we must get right | Configure, then check with a requirement |
+| Configure | 48 | Documented, with settings or a condition that we must get right | Configure, then check with a requirement |
 | **Test first** | 18 | Not documented for this pair, or the documentation gives reason for doubt | Try it before anything is built on it |
-| **Own code** | 6 | No product does it in a way that our rules allow | Write a small Rust program |
+| **Own code** | 9 | No product does it in a way that our rules allow | Write a small Rust program |
 | **Fails** | 1 | Tried, and it does not work as designed | Use the answer that is named |
 
-J53 to J82 are numbered in the order of the tables, and are not later or less important.
+J53 to J82 are numbered in the order of the tables, and are not later or less important. J83 to J86 came last.
 
 The states are our own assessment, from documentation read from 24 to 30 December 2026. **Tested** in a table means tried on throwaway machines: from 24 to 26 December ([what the first test showed](#what-the-first-test-showed)), and the directory on 30 December ([ADR-0031](../adr/0031-govern-the-identities-of-people-and-ai-agents-with-midpoint.md#what-the-test-showed-on-30-december-2026)).
 
@@ -198,6 +198,15 @@ FreeRADIUS is left out, because it is [added only when needed](07-deployment-vie
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | J46 | Atomic Red Team, Chaos Mesh → Tetragon and the other controls | A known attack, a removed part | Test environment only | Started by Flux ([ADR-0022](../adr/0022-test-every-layer-continuously-in-three-ways.md)) | Configure |
 | J47 | vmalert → VictoriaLogs | Did the refusal arrive? | Read-only account | An alert rule first. A small Rust program only if a rule is not enough | Configure |
+
+### Gaps: from a requirement to an answer
+
+| | From → to | Carries | Proof | How they join | State |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| J83 | Gap console → Forgejo | Requirements, enablers, exceptions | Read-only account | Git. Needs a form of the requirements that a program can read, and there is none yet. Not written ([ADR-0040](../adr/0040-show-every-gap-between-the-architecture-and-what-runs-in-a-console-of-our-own.md)) | **Own code** |
+| J84 | Gap console → VictoriaLogs, VictoriaMetrics | Results of tests, settings, states | Read-only account | HTTP. Not written | **Own code** |
+| J85 | Host → Collector | The settings of the host, such as the mode of SELinux or AppArmor | Same machine | JSON file. Which program writes it is not decided: a listed project first, then a small reader of our own | **Own code** |
+| J86 | Management entrance → Gap console | Requests of administrators | SPIRE certificates, both ways | Mutual TLS, as in J70 | Configure |
 
 ### When to test the doubtful joints
 
@@ -409,6 +418,7 @@ ADRs 0029 to 0039 add a larger circle. Whoever repairs the management entrance, 
 | Intent exporter | J38, J39 | Yes. [Designed](05-building-block-view.md#54-our-own-code-the-intent-exporter), not written |
 | Batfish client | J40 | Yes, if Batfish is used. It has an [HTTP interface](https://github.com/batfish/pybatfish/blob/master/pybatfish/client/consts.py), but the only documented client is Python |
 | Suspension controller | J64 to J67 | Yes. Described in [ADR-0029](../adr/0029-suspend-a-suspect-identity-until-it-is-reauthorised.md), not written |
+| Gap console | J83 to J85 | Yes. Described in [ADR-0040](../adr/0040-show-every-gap-between-the-architecture-and-what-runs-in-a-console-of-our-own.md). The form that serves the platform is not written. Only the part that reads a host (J85) may come from another project |
 | Between midPoint and Keycloak | J76 | Only if midPoint cannot create the client of an AI agent without rights over others |
 | Judge of test results | J47 | Only if an alert rule in vmalert cannot say "this refusal did not arrive" |
 

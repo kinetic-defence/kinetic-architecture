@@ -81,10 +81,10 @@ The continuity scenario for OPA looks odd: refusing *stops* work. It is there be
 | [Network](../layers/network.md) | 10 | NET-01, 03, 04, 06 to 10 | NET-02, 05 | |
 | [Kernel](../layers/kernel.md) | 17 | KRN-01 to KRN-04, 06, 07, 09 to 13, 15 to 17 | KRN-14 | KRN-05, 08 |
 | [Telemetry](../layers/telemetry.md) | 11 | TEL-10 | TEL-01 to TEL-03, 06, 08, 09, 11 | TEL-04, 05, 07 |
-| [Intent](../layers/intent.md) | 22 | INT-03, 04, 06, 07, 08, 11, 12, 14 to 17, 20 to 22 | INT-01, 02, 05, 10, 19 | INT-09, 13, 18 |
+| [Intent](../layers/intent.md) | 23 | INT-03, 04, 06, 07, 08, 11, 12, 14 to 17, 20 to 22 | INT-01, 02, 05, 10, 19, 23 | INT-09, 13, 18 |
 
 The empty cells are worth a discussion. Control has no requirement for staying available: when it cannot decide, it refuses.
 
-That makes 93 requirements. The [runway](07-runway.md) says which of them each step must show, so nobody has to meet all at once.
+That makes 94 requirements. EDG-17 to EDG-20 are not counted, because [ADR-0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md) is only proposed. The [runway](07-runway.md) says which of them each step must show, so nobody has to meet all at once.
 
 **Gap:** there are no targets for performance or resource use. They need a target environment.

@@ -24,7 +24,7 @@ Part of the [arc42 documentation](README.md).
 
 The two in the darkest filled cell, R1 and R7, have the same cause: too much at once. The [build order](07-deployment-view.md#75-build-order) is the main answer.
 
-R23 to R29 came with ADRs 0029 to 0039. Those decisions make some risks smaller (R2, R14 and, once it is built, R17), and others larger (R1, R5 and R16).
+R23 to R29 came with ADRs 0029 to 0039. R30 came with ADR-0040. Those decisions make some risks smaller (R2, R14 and, once it is built, R17), and others larger (R1, R5 and R16).
 
 ## 11.2 Risk register
 
@@ -61,6 +61,7 @@ Risks created by the design itself. Attacks from outside are in the [threat mode
 | R27 | A decoy that is built badly becomes a foothold, or its place becomes known | Low | Medium | No real secret or data in it, no road out, built again after each use, places in a separate repository. False services only after a trial ([ADR-0036](../adr/0036-slow-watch-and-steer-an-intruder-instead-of-only-refusing.md)) | [Telemetry](../layers/telemetry.md) |
 | R28 | Administrators lock themselves out: the entrance, Keycloak, the directory, OPA and SPIRE must all work before anybody can repair one of them | Medium | Medium | Applications continue. Emergency accounts, and the out-of-band road, which is built first (EN13) and practised | [Edge](../layers/edge.md) |
 | R29 | Services check their caller wrongly or not at all, and the list of exceptions grows | Medium | High | One library for each language, a test with a wrong token for each service, an Envoy for bought software, an end date for each exception ([ADR-0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md)) | [Control](../layers/control.md) |
+| R30 | The gap console shows more as met than is true, so people stop looking. Or its map of weaknesses reaches an attacker | Medium | Medium | "Sign only" and "Not known" never count as met. It only reads, and is reached only through the management entrance ([ADR-0040](../adr/0040-show-every-gap-between-the-architecture-and-what-runs-in-a-console-of-our-own.md)) | [Intent](../layers/intent.md) |
 
 ## 11.3 Technical debt
 
@@ -71,7 +72,7 @@ Debt is something we know is not right yet, and must pay back.
 - Eighteen joints between products still need a test before anything is built on them. [How the parts connect](08-integration.md#when-to-test-the-doubtful-joints) lists them, and says when.
 - ADRs 0023, 0024 and 0026 to 0028 were accepted from documentation. Neither the seed nor the telemetry road has been tried, nor Perses with vmalert, Alertmanager and ntfy, nor SELinux or AppArmor with Kubernetes, Cilium and Tetragon, nor OPNsense with Suricata.
 - ADRs 0029, 0030 and 0032 to 0039 were accepted from documentation. Whether decoys slow an attacker with many AI agents is not tested. Whether a suspended identity is refused at its next request, while its token is valid, is not tested. Whether a normal browser can show the identity of its device is not tested. Whether NetBird can be closed for its own passwords is not tested. Whether midPoint can create the client of an AI agent in Keycloak, without rights over other clients, is not tested. ADR-0031 was tried only in part: midPoint closing an account by itself, and groups, are not tested. Whether SPIRE can stop for an hour, and whether Keycloak can issue a token for the next service, is not tested.
-- [ADR-0040](../adr/0040-show-every-gap-between-the-architecture-and-what-runs-in-a-console-of-our-own.md) is not carried through yet. The console is missing from the Intent layer, the building blocks, the C4 model, the joints, the list of our own code and the runway.
+- The requirements have no form yet that the gap console can read ([ADR-0040](../adr/0040-show-every-gap-between-the-architecture-and-what-runs-in-a-console-of-our-own.md)). It is also open how old evidence may be, and which program reads the settings of a host.
 - Three roads of the new parts are open ([finding 9](08-integration.md#9-the-new-parts-leave-three-roads-open)). It is also open how the entrance of Telemetry gets a new public key when SPIRE changes its signing key ([ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)).
 - The C4 model does not show the backups of midPoint, the two Keycloaks and the directory.
 - [Section 2](02-constraints.md) does not name the TPM and Linux on administrators' computers yet (ADR-0032). A page with the declared roles (ADR-0038) and the tests of decoys in ADR-0022 (ADR-0036) are missing.
