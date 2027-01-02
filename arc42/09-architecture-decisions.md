@@ -63,7 +63,7 @@ Each important decision has an **architecture decision record** (ADR): a short n
 | [0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md) | Trust nothing by itself, and act when anything leaves its declared role | Accepted |
 | [0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md) | Let the called service check the identity of its caller | Accepted |
 | [0040](../adr/0040-show-every-gap-between-the-architecture-and-what-runs-in-a-console-of-our-own.md) | Show every gap between the architecture and what runs in a console of our own | Accepted |
-| [0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md) | Let Teleport carry the daily privileged access, under the privilege gate | Proposed |
+| [0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md) | Let Teleport carry the daily privileged access, under the privilege gate | Accepted |
 
 ### How they depend on each other
 

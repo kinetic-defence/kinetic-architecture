@@ -4,7 +4,7 @@ Date: 2027-01-01
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
@@ -18,11 +18,11 @@ What such a product must give the design, beyond what the three trust chains alr
 
 ADR-0035 already defines the capability "**Reach management interfaces**", with NetBird and an SSH jump host as the fallback. This record adds to that capability. It does not replace NetBird, which carries the network path, and not Guacamole, which must work when the identity services are down.
 
-**The licence decides the product.** Teleport Community Edition binaries are under a commercial licence from version 16: a company may use them only below 100 employees and below $10M annual revenue ([Gravitational, March 2024](https://goteleport.com/blog/teleport-community-license/)). The source repository is AGPL-3.0, which the Open Source Initiative approves but which forbids selling a modified version. Either way the use needs a written exception to principle P7, as GitLab Premium already does ([ADR-0020](0020-allow-gitlab-in-place-of-forgejo.md)). The alternatives with an OSI-approved licence are OpenBao plus SSH certificates, or an SSH jump host. None of them records sessions or gives requests and approvals.
+**The licence decides the product.** Teleport Community Edition binaries are under a commercial licence from version 16: a company may use them only below 100 employees and below $10M annual revenue ([Gravitational, March 2024](https://goteleport.com/blog/teleport-community-license/)). The source repository is AGPL-3.0, which the Open Source Initiative approves. It allows selling, but whoever offers a modified version over a network must offer its source as well. Built from that source, Teleport meets principle P7. The restricted binaries and the commercial edition need a written exception, as GitLab Premium already does ([ADR-0020](0020-allow-gitlab-in-place-of-forgejo.md)). The alternatives with an OSI-approved licence are OpenBao plus SSH certificates, or an SSH jump host. None of them records sessions or gives requests and approvals.
 
 ## Decision
 
-**Teleport is proposed as the product for the capability "reach management interfaces with no stored secret, a recorded session, and access that ends". It sits in the Edge layer as the *privilege gate*: the only daily path from NetBird to a management interface. It is a candidate under [ADR-0035](0035-judge-each-product-by-the-capability-that-it-provides.md), and nothing is built until the gates below pass.**
+**Teleport is the product for the capability "reach management interfaces with no stored secret, a recorded session, and access that ends". It sits in the Edge layer as the *privilege gate*: the only daily path from NetBird to a management interface. It is a candidate under [ADR-0035](0035-judge-each-product-by-the-capability-that-it-provides.md), and nothing is built until the gates below pass.**
 
 1. **The privilege gate stands where the interfaces are.** An administrator reaches NetBird as before, and the management interface behind it only through Teleport. NetBird alone no longer reaches a management interface. The gate opens no path from the internet (EDG-01 still holds).
 2. **Sign-in stays with the privileged chain.** Teleport trusts the privileged Keycloak over OpenID Connect with hardware keys ([ADR-0030](0030-separate-everyday-privileged-and-root-access-into-three-trust-chains.md)), and accepts the device proof of [ADR-0032](0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md). Teleport holds no accounts of its own and stores no console password.
@@ -45,11 +45,27 @@ flowchart LR
     class NB,MI,TL n
 ```
 
+### Still open: no edition meets both this decision and P7
+
+The maintainer accepted this record on 2 January 2027 with the licence still open. The maker's [feature matrix](https://goteleport.com/docs/feature-matrix/), read on the same day, shows that the licence also decides what the gate can do. Nothing here has been tested.
+
+| This decision needs | Community Edition | Enterprise, on our own machines |
+| :-- | :-- | :-- |
+| Sign-in through the privileged Keycloak, over OpenID Connect (point 2) | **No.** GitHub is the only outside sign-in | Yes |
+| Proof of the device (point 2) | **No** Device Trust | Yes |
+| Recorded sessions, and certificates that end (point 3) | Yes | Yes |
+| A request that a second person approves (point 4) | **No** dual authorisation. Roles can only be requested on the command line | Yes, in the separate product Identity Governance |
+| Licence | AGPL-3.0 when built from source: meets P7 | Commercial: needs the written exception of point 5 |
+
+So the open-source edition cannot pass EDG-19, nor the sign-in of point 2, and the commercial edition does not meet P7, which [ADR-0035](0035-judge-each-product-by-the-capability-that-it-provides.md#rules) says can never be traded away. **No edition is chosen, and nothing is built, until the maintainer settles this.** If neither is acceptable, point 5 names the fallback.
+
+This record also does not say how the gate and the management entrance of [ADR-0032](0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md) share the path: one behind the other, or one in place of the other.
+
 ## Options considered
 
 | Option | For | Against |
 | :-- | :-- | :-- |
-| **Teleport as the privilege gate** | One product for certificates, session recording, requests and approvals. Short-lived certificates, no stored secrets. Fits the Edge layer | Licence is AGPL-3.0 or commercial, so an exception to P7 must be written. One more part that can stop administration |
+| **Teleport as the privilege gate** | One product for certificates, session recording, requests and approvals. Short-lived certificates, no stored secrets. Fits the Edge layer | The open-source edition lacks the sign-in and the approvals, and the commercial one needs an exception to P7. One more part that can stop administration |
 | OpenBao with SSH certificates | OpenBao is already chosen for secrets, and the licence is MPL-2.0. Issues short-lived certificates | No session recording, no access requests, no approvals. The design would still miss the record |
 | An SSH jump host | Simple, and the licence of the tools is free | No recording, no expiring access, no approval flow. This is the "next best" of the register |
 | Keep NetBird as the whole answer | Fewest parts | The interface behind it keeps its own accounts and passwords. The stored secret stays, which is what P2 works against |
@@ -77,3 +93,5 @@ Nothing is built yet. The gates are EDG-17 to EDG-20 in [Edge](../layers/edge.md
 
 - [Gravitational: Teleport Community Edition will restrict commercial usage starting with version 16](https://goteleport.com/blog/teleport-community-license/), March 2024. The repository stays AGPL-3.0; binaries from version 16 take a commercial licence.
 - [Teleport repository, README](https://github.com/gravitational/teleport): the API module is Apache-2.0, the rest AGPL-3.0, and the README answers "Is Teleport a PAM solution?" with strong authentication, session recording, policy-based access and JIT elevation.
+- [Teleport feature matrix](https://goteleport.com/docs/feature-matrix/), read on 2 January 2027: which edition has single sign-on, Device Trust, access requests, dual authorisation and session recording.
+- [GNU Affero General Public License, version 3](https://www.gnu.org/licenses/agpl-3.0.en.html), section 13: source must be offered to users who reach a modified version over a network.

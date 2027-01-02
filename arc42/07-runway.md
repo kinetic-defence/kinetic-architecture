@@ -137,10 +137,12 @@ Question 3 needs the backup store, so it is built here, as the first machine of 
 
 | | Gate | Checks |
 | :-: | :-- | :-- |
-| 1 | Does a scan from outside find no management interface, and does a normal client reach none from inside? | EDG-01, NET-04 |
-| 2 | Is an administrator who has only a password refused? | EDG-02 |
+| 1 | Does a scan from outside find no management interface, and does a normal client reach none from inside? Do they open only through the privilege gate, without a stored password, in a recorded session that ends? | EDG-01, NET-04, EDG-17, EDG-18 |
+| 2 | Is an administrator who has only a password refused? Does an emergency opening need a second person? | EDG-02, EDG-19 |
 | 3 | Does every service refuse the tokens of the other realms, and does each Keycloak work without the other? Is the use of an emergency account noticed? | EDG-06 to EDG-10, J43 |
-| 4 | Does the out-of-band road of EN13 reach a console while NetBird and both Keycloaks are stopped? | EDG-12 |
+| 4 | Does the out-of-band road of EN13 reach a console while NetBird, both Keycloaks and the privilege gate are stopped? | EDG-12, EDG-20 |
+
+**The gate cannot open yet:** questions 1, 2 and 4 need the privilege gate, and its edition of Teleport is open ([ADR-0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md#still-open-no-edition-meets-both-this-decision-and-p7)).
 
 ### EN5. Give every part an identity
 
@@ -320,7 +322,7 @@ The requirements behind these questions:
 
 | Enabler | Requirements |
 | :-- | :-- |
-| **EN4,** with its three realms | EDG-06 to EDG-10 |
+| **EN4,** with its three realms and the privilege gate | EDG-06 to EDG-10, EDG-17 to EDG-20 |
 | **EN13** | EDG-12 to EDG-15 |
 | **EN14** | None of its own yet. Its four questions are the measure |
 | **EN15** | INT-14 to INT-19, EDG-11 |
@@ -328,7 +330,7 @@ The requirements behind these questions:
 | **EN17** | EDG-16, IDN-07 |
 | **EN18** | TEL-11 for false credentials. NET-10 for false services and the labyrinth |
 
-**Some questions are asked twice.** The road for alerts is built in EN6, and four earlier or parallel gates ask whether something is noticed: EN13 (question 3), EN5 (an identity without a registration, IDN-03), EN4 (an emergency account, EDG-09) and EN15 (an account made directly in Keycloak, EDG-11). Until EN6, a named person reads the log every working day, and the gate may open on that. After EN6 the question is asked again, and the alert must arrive through Alertmanager and ntfy.
+**Some questions are asked twice.** The road for alerts is built in EN6, and four earlier or parallel gates ask whether something is noticed: EN13 (question 3), EN5 (an identity without a registration, IDN-03), EN4 (an emergency account, EDG-09) and EN15 (an account made directly in Keycloak, EDG-11). Until EN6, a named person reads the log every working day, and the gate may open on that. After EN6 the question is asked again, and the alert must arrive through Alertmanager and ntfy. The recordings of the privilege gate (EDG-18) are treated the same way: a named person checks them until EN6 can receive them.
 
 **EN4 changes as well:** it brings three realms on two Keycloaks in place of one, and its question 4 is answered by EN13. [ADR-0033](../adr/0033-separate-identity-management-from-access-management.md) has no enabler of its own. Its checks belong to the gates of EN4 and EN15. Nor has [ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md): its gates for changes belong to EN3, because everything after it is delivered through them, and its check at admission to EN10. The declared roles of [ADR-0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md) are watched in EN8 and enforced in EN10. [ADR-0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md) adds to the gates of EN9: a call inside a cluster without a proof is refused by the service. Its question about SPIRE belongs to EN5: can the server stop for an hour?
 
@@ -350,7 +352,7 @@ The enablers say *what* must be true. This table says which *services* come firs
 | 4 | EN13 | WireGuard and Guacamole on the island, second road for alerts | Can be built beside 3. The way to repair comes before the door is closed |
 | 5 | EN5 | SPIRE: root server, cluster servers, agents | The management entrance and the road for logs need its certificates |
 | 6 | EN14 | Privileged directory | Can be built beside 5. The privileged Keycloak reads its accounts there |
-| 7 | EN4 | Privileged Keycloak, everyday Keycloak, NetBird, management entrance. Then all other ways in are closed | The everyday Keycloak signs its own administrators in with the privileged one, and NetBird uses the everyday one |
+| 7 | EN4 | Privileged Keycloak, everyday Keycloak, NetBird, management entrance, privilege gate. Then all other ways in are closed | The everyday Keycloak signs its own administrators in with the privileged one, and NetBird uses the everyday one |
 | 8 | EN6 | VictoriaMetrics and VictoriaLogs, telemetry gateway with its Envoy, Collector on each node, vmalert, Alertmanager, ntfy, and at the end Perses and the gap console | Alerts come before screens. All but these two can be built beside 7, because analysts sign in at the management entrance |
 | 9 | EN7, EN15 | Nautobot, midPoint | Neither is ever exposed. midPoint takes over what people did by hand |
 | 10 | EN8, EN9, first part of EN18 | Tetragon and Hubble in observe mode, Suricata if somebody looks after it. Checks of the caller in each service, OPA where users or data matter. False credentials | Without 8, nobody sees what they report |
