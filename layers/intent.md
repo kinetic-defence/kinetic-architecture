@@ -49,7 +49,10 @@ The last four test the other layers, and never run in production ([ADR-0022](../
 
 The runners of Forgejo are in three groups: *test* holds no secret, *release* builds and signs, and *deploy* changes one target ([ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md)).
 
-One part is our own: the **intent exporter**, a small Rust program that turns saved network intent into a pull request. It is designed in [section 5](../arc42/05-building-block-view.md#54-our-own-code-the-intent-exporter) and not written.
+Two parts are our own, in Rust:
+
+- The **intent exporter** turns saved network intent into a pull request. It is designed in [section 5](../arc42/05-building-block-view.md#54-our-own-code-the-intent-exporter), and not written.
+- The **gap console** compares the requirements with what runs, and shows every gap. It only reads. No listed project knows our requirements and our runway. The form that serves the whole platform is not written ([ADR-0040](../adr/0040-show-every-gap-between-the-architecture-and-what-runs-in-a-console-of-our-own.md)).
 
 The [project list](README.md) explains the columns and why some logos are missing.
 
@@ -71,6 +74,7 @@ The [project list](README.md) explains the columns and why some logos are missin
 | AI agents, their owners and end dates | midPoint | midPoint, as clients in the everyday Keycloak |
 | Devices of administrators, and their owners | Nautobot | Prepared by hand or by a tool |
 | Who is suspended now | The signed list of the suspension controller. Its end is approved in Git | OPA fetches it |
+| Requirements, and exceptions from them | Git | The gap console reads them |
 | Emergency and out-of-band accounts | None, on purpose. Kept offline and on the island | By hand, by two people |
 | Resilience tests, their targets and time limits | Git | Flux in the test environment, OpenTofu for the closed range |
 
@@ -102,6 +106,7 @@ None is implemented yet. INT-15 was [tried in part](../adr/0031-govern-the-ident
 | INT-20 | A proposed change passes the gates of the protected branch and cannot alter them, and only a person's approval counts ([ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md)) | Propose a change that removes a check, and approve one as an AI agent |
 | INT-21 | A deploy runner reaches only its own target, and can neither build nor sign ([ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md)) | Try a second target, and ask OpenBao for a signature |
 | INT-22 | A dependency that is new, too young or changed under the same version is stopped before the merge ([ADR-0037](../adr/0037-treat-every-change-as-hostile-until-it-has-passed-the-gates.md)) | Propose one of each |
+| INT-23 | Every requirement has exactly one of five answers in the gap console, and a setting alone never counts as shown ([ADR-0040](../adr/0040-show-every-gap-between-the-architecture-and-what-runs-in-a-console-of-our-own.md)) | Switch one control off, hide the evidence of a second, and add a requirement in Git. The console shows a gap, "Not known", and the new requirement |
 
 ## When it fails
 
@@ -114,6 +119,8 @@ None is implemented yet. INT-15 was [tried in part](../adr/0031-govern-the-ident
 | A resilience test fails | Treat it as a finding, not as an outage. Restore the layer that was switched off, then repair the one that did not hold |
 | An autonomous attacker leaves its targets | Cut the network of the range and destroy its hosts (INT-12). Find out why the range let it through |
 | Batfish does not support a platform | Test in a lab instead, and record the gap |
+| The gap console is down | Nobody sees the gaps in one place. **Every control and every alert continues** |
+| The gap console is stolen | The thief gets a map of our weaknesses, and can change nothing. It is reached only through the management entrance |
 
 ## Limits
 

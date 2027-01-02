@@ -125,6 +125,9 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
                         tags "OwnCode"
                     }
                 }
+                gaps = container "Gap console" "Compares the requirements with what runs, and shows every gap. Only reads." "Rust, own code" {
+                    tags "OwnCode"
+                }
                 midpoint = container "Identity governance" "Owns the identities of people and AI agents, their roles, owners and end dates." "midPoint" {
                     tags "SourceOfTruth"
                 }
@@ -188,6 +191,7 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
             manage -> midpoint "Lets administrators through to" "HTTPS, mTLS"
             manage -> secrets "Lets administrators through to" "HTTPS, mTLS"
             manage -> dashboards "Lets analysts through to" "HTTPS, mTLS"
+            manage -> gaps "Lets administrators through to" "HTTPS, mTLS"
             idpAdmin -> directory "Checks administrators against" "LDAPS"
             idp -> idpAdmin "Signs its own administrators in with" "OIDC"
 
@@ -266,6 +270,10 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
             idp -> collector "Writes sign-in events for" "JSON, local file"
             idpAdmin -> collector "Writes sign-in events for" "JSON, local file"
             manage -> collector "Writes refused administrators for" "JSON, local file"
+            gaps -> git "Reads requirements and exceptions from" "HTTPS, read only"
+            gaps -> logs "Reads the results of tests, and settings, from" "HTTPS, read only"
+            gaps -> metrics "Reads states from" "HTTPS, read only"
+            hosts -> collector "Writes its own settings for" "JSON, local file"
             suspender -> collector "Writes suspensions for" "JSON, local file"
             decoys -> collector "Write each touch for" "JSON, local file"
             proxy -> collector "Writes refused calls for" "JSON, local file"
@@ -369,6 +377,7 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
                 containerInstance kinetic.midpoint "reference.all"
                 containerInstance kinetic.suspender "reference.all,reference.list"
                 containerInstance kinetic.exporter "reference.all"
+                containerInstance kinetic.gaps "reference.all"
                 containerInstance kinetic.git "reference.all"
                 containerInstance kinetic.registry "reference.all"
             }
@@ -427,7 +436,7 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
             autoLayout lr
         }
         container kinetic "PrivilegedAccess" "How an administrator reaches a management interface." {
-            include engineer approver workstation kinetic.access kinetic.manage kinetic.opa kinetic.idpAdmin kinetic.directory kinetic.spireDevices kinetic.nautobot kinetic.git kinetic.secrets kinetic.midpoint kinetic.dashboards
+            include engineer approver workstation kinetic.access kinetic.manage kinetic.opa kinetic.idpAdmin kinetic.directory kinetic.spireDevices kinetic.nautobot kinetic.git kinetic.secrets kinetic.midpoint kinetic.dashboards kinetic.gaps
             exclude "engineer -> kinetic.git"
             exclude "engineer -> kinetic.nautobot"
             exclude "approver -> kinetic.git"
@@ -442,6 +451,14 @@ workspace "KINETIC" "Open-source defence in depth in seven layers: Kernel, Ident
         container kinetic "Governance" "Who says that a person or an AI agent exists, and who says that it is trusted now." {
             include approver people orgSignIn kinetic.egress kinetic.midpoint kinetic.directory kinetic.idp kinetic.idpAdmin kinetic.suspender kinetic.opa kinetic.metrics kinetic.git
             exclude "approver -> kinetic.git"
+            autoLayout lr
+        }
+        container kinetic "GapConsole" "Where the console that shows the gaps gets its answers." {
+            include engineer workstation kinetic.manage kinetic.gaps kinetic.git kinetic.logs kinetic.metrics kinetic.intake kinetic.entrance kinetic.sender kinetic.collector kinetic.hosts
+            exclude "engineer -> kinetic.git"
+            exclude "kinetic.manage -> kinetic.git"
+            exclude "kinetic.manage -> kinetic.collector"
+            exclude "workstation -> kinetic.entrance"
             autoLayout lr
         }
         container kinetic "IdentityLayer" "How identities and secrets are issued." {

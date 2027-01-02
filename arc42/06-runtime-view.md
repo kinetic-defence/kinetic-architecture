@@ -65,13 +65,13 @@ The web service needs the stock level, from a service in the same cluster.
 ```mermaid
 sequenceDiagram
 
-  participant 76 as Cluster deployment<br />[Container: Flux]
+  participant 77 as Cluster deployment<br />[Container: Flux]
   participant 35 as Service mesh<br />[Container: Cilium, Envoy]
   participant 6 as Protected workloads<br />[Software System]
   participant 26 as SPIRE agent<br />[Container: SPIRE]
   participant 36 as Policy engine<br />[Container: Open Policy Agent]
 
-  76->>35: Applied the list of callers and paths earlier<br />[Kubernetes API]
+  77->>35: Applied the list of callers and paths earlier<br />[Kubernetes API]
   6->>26: The web service gets a token that is valid for the stock service only<br />[Workload API, Unix socket]
   6->>35: It asks for the stock level, and shows the token<br />[HTTP]
   35->>6: Lets the call through to the stock service, if the caller is listed<br />[HTTP]
@@ -133,12 +133,12 @@ sequenceDiagram
 
   participant 25 as SPIRE cluster server<br />[Container: SPIRE, Controller Manager]
   participant 24 as SPIRE root server<br />[Container: SPIRE]
-  participant 76 as Cluster deployment<br />[Container: Flux]
+  participant 77 as Cluster deployment<br />[Container: Flux]
   participant 29 as Service proxy<br />[Container: Envoy]
   participant 26 as SPIRE agent<br />[Container: SPIRE]
 
   25->>24: Gets a signing certificate for this cluster<br />[gRPC]
-  76->>25: Registers which workload gets which name<br />[Kubernetes API]
+  77->>25: Registers which workload gets which name<br />[Kubernetes API]
   29->>26: Asks who am I<br />[SDS, Unix socket]
   26->>25: Proves the node, and requests the identity<br />[gRPC]
   29->>26: Receives a certificate that expires in hours<br />[SDS, Unix socket]
@@ -204,18 +204,18 @@ sequenceDiagram
   actor 2 as Engineer<br />[Person]
   participant 62 as Network source of truth<br />[Container: Nautobot, Firewall Models, Golden Config]
   participant 63 as Intent exporter<br />[Container: Rust, not written yet]
-  participant 68 as Policy source of truth<br />[Container: Forgejo]
-  participant 70 as Test runners<br />[Container: Forgejo Runner]
-  participant 73 as Network validation<br />[Container: Batfish]
+  participant 69 as Policy source of truth<br />[Container: Forgejo]
+  participant 71 as Test runners<br />[Container: Forgejo Runner]
+  participant 74 as Network validation<br />[Container: Batfish]
   actor 3 as Approver<br />[Person]
 
   2->>62: Saves a new rule<br />[HTTPS]
   62->>63: Notifies<br />[Webhook, HTTPS]
   63->>62: Reads the intent<br />[REST or GraphQL]
-  63->>68: Opens a pull request with a fixed version<br />[HTTPS]
-  68->>70: Starts the checks<br />[HTTPS, polled by the runner]
-  70->>73: Tests the rendered rules<br />[API]
-  3->>68: Approves that version<br />[HTTPS]
+  63->>69: Opens a pull request with a fixed version<br />[HTTPS]
+  69->>71: Starts the checks<br />[HTTPS, polled by the runner]
+  71->>74: Tests the rendered rules<br />[API]
+  3->>69: Approves that version<br />[HTTPS]
 ```
 
 <!-- /c4:FirewallPropose -->
@@ -227,17 +227,17 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
 
-  participant 68 as Policy source of truth<br />[Container: Forgejo]
-  participant 72 as Deploy runners<br />[Container: Forgejo Runner]
+  participant 69 as Policy source of truth<br />[Container: Forgejo]
+  participant 73 as Deploy runners<br />[Container: Forgejo Runner]
   participant 28 as Secrets store<br />[Container: OpenBao]
-  participant 74 as Host and device deployment<br />[Container: Ansible]
+  participant 75 as Host and device deployment<br />[Container: Ansible]
   participant 38 as Zone firewall<br />[Container: OPNsense]
 
-  68->>72: Starts the deployment of that version<br />[HTTPS, polled by the runner]
-  72->>28: Gets a credential for this job<br />[HTTPS]
-  72->>74: Deploys that version<br />[CLI]
-  74->>38: Configures the firewall<br />[HTTPS]
-  74->>38: Compares later, and reports drift<br />[HTTPS]
+  69->>73: Starts the deployment of that version<br />[HTTPS, polled by the runner]
+  73->>28: Gets a credential for this job<br />[HTTPS]
+  73->>75: Deploys that version<br />[CLI]
+  75->>38: Configures the firewall<br />[HTTPS]
+  75->>38: Compares later, and reports drift<br />[HTTPS]
 ```
 
 <!-- /c4:FirewallDeploy -->
@@ -260,23 +260,23 @@ The road is the same for an application, a policy for Cilium and a rule in OPA. 
 sequenceDiagram
 
   actor 2 as Engineer<br />[Person]
-  participant 68 as Policy source of truth<br />[Container: Forgejo]
-  participant 70 as Test runners<br />[Container: Forgejo Runner]
+  participant 69 as Policy source of truth<br />[Container: Forgejo]
+  participant 71 as Test runners<br />[Container: Forgejo Runner]
   participant 40 as Build checks<br />[Container: Gitleaks, Trivy]
   actor 3 as Approver<br />[Person]
-  participant 71 as Release runners<br />[Container: Forgejo Runner]
+  participant 72 as Release runners<br />[Container: Forgejo Runner]
   participant 41 as Release signing<br />[Container: cosign, Trivy]
   participant 28 as Secrets store<br />[Container: OpenBao]
-  participant 69 as Artefact registry<br />[Container: Forgejo packages]
+  participant 70 as Artefact registry<br />[Container: Forgejo packages]
 
-  2->>68: Proposes a change<br />[Git, HTTPS]
-  68->>70: Starts the checks<br />[HTTPS, polled by the runner]
-  70->>40: Looks for secrets and vulnerabilities<br />[CLI]
-  3->>68: Approves the change<br />[HTTPS]
-  68->>71: Starts the build of the approved version on a clean machine<br />[HTTPS, polled by the runner]
-  71->>41: Records contents and origin<br />[CLI]
+  2->>69: Proposes a change<br />[Git, HTTPS]
+  69->>71: Starts the checks<br />[HTTPS, polled by the runner]
+  71->>40: Looks for secrets and vulnerabilities<br />[CLI]
+  3->>69: Approves the change<br />[HTTPS]
+  69->>72: Starts the build of the approved version on a clean machine<br />[HTTPS, polled by the runner]
+  72->>41: Records contents and origin<br />[CLI]
   41->>28: Requests a signature<br />[HTTPS]
-  71->>69: Stores the signed artefact<br />[OCI, HTTPS]
+  72->>70: Stores the signed artefact<br />[OCI, HTTPS]
 ```
 
 <!-- /c4:SoftwareBuild -->
@@ -288,13 +288,13 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
 
-  participant 76 as Cluster deployment<br />[Container: Flux]
-  participant 69 as Artefact registry<br />[Container: Forgejo packages]
+  participant 77 as Cluster deployment<br />[Container: Flux]
+  participant 70 as Artefact registry<br />[Container: Forgejo packages]
   participant 42 as Admission control<br />[Container: Kyverno]
   participant 6 as Protected workloads<br />[Software System]
 
-  76->>69: Pulls it and verifies the signature<br />[OCI, HTTPS]
-  76->>42: Applies policy in the cluster<br />[Kubernetes API]
+  77->>70: Pulls it and verifies the signature<br />[OCI, HTTPS]
+  77->>42: Applies policy in the cluster<br />[Kubernetes API]
   42->>6: Admits the signed image<br />[Admission webhook]
 ```
 
@@ -379,19 +379,19 @@ sequenceDiagram
   participant 53 as Alert rules<br />[Container: vmalert]
   participant 51 as Metrics store<br />[Container: VictoriaMetrics]
   participant 60 as Suspension controller<br />[Container: Rust, not written yet]
-  participant 67 as Identity governance<br />[Container: midPoint]
+  participant 68 as Identity governance<br />[Container: midPoint]
   participant 36 as Policy engine<br />[Container: Open Policy Agent]
   participant 14 as Edge gateway<br />[Container: Envoy, Coraza]
   actor 3 as Approver<br />[Person]
-  participant 68 as Policy source of truth<br />[Container: Forgejo]
+  participant 69 as Policy source of truth<br />[Container: Forgejo]
 
   53->>51: Keeps the alerts of two different sources<br />[HTTPS]
   60->>51: Reads both alerts<br />[HTTPS, read only]
-  60->>67: Reads which other identities belong to it<br />[HTTPS, read only]
+  60->>68: Reads which other identities belong to it<br />[HTTPS, read only]
   36->>60: Fetches the new signed list within seconds<br />[HTTPS]
   14->>36: Asks about the next request, and gets a refusal<br />[gRPC, ext_authz]
-  3->>68: Approves the reauthorisation later<br />[HTTPS]
-  60->>68: Reads the approval, and takes the identity off the list<br />[HTTPS, read only]
+  3->>69: Approves the reauthorisation later<br />[HTTPS]
+  60->>69: Reads the approval, and takes the identity off the list<br />[HTTPS, read only]
 ```
 
 <!-- /c4:Suspend -->
@@ -418,6 +418,7 @@ Read the lower half first. The systems that *manage* can stop without stopping a
 | Privileged Keycloak, or its directory | Users notice nothing. No administrator can sign in, except through the out-of-band road |
 | midPoint | Nobody new, and no leaver is closed automatically. Everybody keeps working |
 | Suspension controller | The last list stays in force. New suspensions wait, and the alert still reaches a person |
+| Gap console | Nothing else notices. The gaps are not shown in one place until it is back |
 | Out-of-band road | Nothing else notices. Its silence raises an alert |
 | SPIRE server of one cluster | Works until the certificates end, within 4 hours. New programs get no identity |
 | OpenBao | What runs keeps what it holds. Programs that need a secret do not start, and nothing can be signed or deployed |
