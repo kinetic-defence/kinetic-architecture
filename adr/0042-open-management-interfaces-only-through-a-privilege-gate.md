@@ -6,7 +6,7 @@ Date: 2027-01-02
 
 Proposed
 
-Takes up the capability of [ADR-0041](0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md), which the maintainer rejected because no edition of its product met both the decision and principle P7. **No product named here has been tested.**
+Takes up the capability of [ADR-0041](0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md), which the maintainer rejected because no edition of its product met both the decision and principle P7. **Warpgate has been [tried once](#what-the-trial-showed-on-2-january-2027), on throwaway machines. Nothing is built.**
 
 ## Context
 
@@ -49,18 +49,18 @@ flowchart LR
 
 ### What the documentation of Warpgate says
 
-Read on 2 January 2027, for version 0.33.0. Documentation makes a candidate and never more.
+Read on 2 January 2027, for version 0.33.0. Documentation makes a candidate and never more. What we then tried is [below](#what-the-trial-showed-on-2-january-2027).
 
 | Requirement | Finding | What is open |
 | :-- | :-- | :-- |
 | Licence | Apache-2.0. Its makers sell support, and [no feature is kept for paying users](https://warpgate.null.page/for-business/) | – |
-| Sign-in (point 2) | [Any OpenID Connect provider](https://warpgate.null.page/sso/) | Not tried with Keycloak |
+| Sign-in (point 2) | [Any OpenID Connect provider](https://warpgate.null.page/sso/) | Tried with Keycloak: question 1 |
 | No stored secret (EDG-17) | [Reads secrets from OpenBao for each session, and can have it sign SSH certificates](https://warpgate.null.page/secret-backends/). In [the source](https://github.com/warp-tech/warpgate/blob/v0.33.0/warpgate-secrets-vault/src/lib.rs) they are valid for five minutes | The gate's own credential for OpenBao is stored in its database, unless it runs in Kubernetes |
 | Recorded (EDG-18) | [Records sessions](https://warpgate.null.page/recordings/) to a disk or to S3 storage, and [passes its log on](https://warpgate.null.page/log-forwarding/) as JSON over a local socket | A recording reaches S3 only when the session ends. How it reaches Telemetry is not designed |
-| Ends (EDG-18) | Certificates and [tickets](https://warpgate.null.page/tickets/) expire | **We found no longest duration for a running session** |
+| Ends (EDG-18) | Certificates and [tickets](https://warpgate.null.page/tickets/) expire. When a ticket or a time-limited role expires, the gate [closes the sessions that rest on it](https://github.com/warp-tech/warpgate/blob/v0.33.0/warpgate-core/src/services.rs) | **There is no general longest duration.** A session on a role without an end date goes on |
 | Second person (EDG-19) | [Approval of each connection](https://warpgate.null.page/approvals/) | **Whoever may edit targets can approve their own session,** and an administrator's API token passes the same check ([source](https://github.com/warp-tech/warpgate/blob/v0.33.0/warpgate-admin/src/approvals.rs)) |
 | Reach from Git (point 6) | [Reads targets and access roles from Git](https://warpgate.null.page/gitops/) | Users and administrator roles are not covered |
-| Listed device (point 1) | We found no check of its own, so the entrance must do it | Web sessions can pass the entrance. Whether a native SSH client can is not known. Until it is, SSH is used in the browser |
+| Listed device (point 1) | We found no check of its own, so the entrance must do it | Web sessions can pass the entrance. A native SSH client can too, inside a TLS tunnel: question 6 |
 
 ### The trial
 
@@ -72,6 +72,35 @@ On throwaway machines, with Keycloak and OpenBao. One "no" that cannot be solved
 4. Does a session leave a record in Telemetry, also when the gate is stopped in the middle of it?
 5. Is an administrator refused who tries to approve their own session, with every role and token that we hand out?
 6. Does a native SSH client get through the management entrance with a listed device, and not without one?
+
+### What the trial showed on 2 January 2027
+
+Tried with Warpgate 0.33.0, Keycloak 26.8.2, OpenBao 2.7.4 and Envoy 1.40.2 in throwaway containers, with invented accounts that signed in with passwords. A simple log receiver stood in for Telemetry.
+
+**Nothing ruled Warpgate out, and it stays the first candidate.** Questions 1, 3 and 5 are answered "yes" only with the conditions below.
+
+| | Result |
+| :-: | :-- |
+| 1 | **Yes, with conditions.** A login code and tokens of the everyday realm were refused. The built-in administrator could sign in with a password until password sign-in was switched off. A Warpgate ticket opened a console with no sign-in at Keycloak |
+| 2 | **Yes.** SSH opened with a certificate from OpenBao, and on another console with a password from OpenBao. That password was in none of the gate's files |
+| 3 | **Only if the access has an end date.** Sessions were closed two to five seconds after their ticket or role expired. A session on a role without an end date went on |
+| 4 | **Yes for events.** They arrived until the moment the gate was killed, and the recording on its disk was complete up to then. Recordings are not in the stream of events, and no event said that the killed session had ended |
+| 5 | **Only with separated rights.** An approver with no other right was refused, also with an API token of their own. An approver who may edit targets approved their own session. One who may create tickets opened a session in another person's name and approved it. One who may manage administrator roles gave themselves the right to edit targets. The global administrator token approved a session too |
+| 6 | **Yes.** Through Envoy, web access and native SSH in a TLS tunnel worked with the certificate of a listed device. Both were refused without one, and with one from another authority |
+
+**A sign-out at Keycloak does not end a running SSH session.** It ended the web sign-in only. SSH also went on after the account was disabled and signed out. Removing the person's role in Warpgate closed the session at once.
+
+Seven conditions follow for Warpgate:
+
+1. Every role that opens a console is given with an end date.
+2. Password sign-in is off. The emergency account of point 2 needs a tested way in that respects this.
+3. Nobody may create tickets in daily work, because a ticket goes around Keycloak.
+4. Whoever approves sessions may not edit targets, create tickets or manage administrator roles.
+5. The global administrator token is never switched on in operation.
+6. The [encryption key](https://warpgate.null.page/encryption/) is set before the first start. Without it, the gate's own credentials for OpenBao and Keycloak were readable in its database.
+7. Suspending a person also removes their roles in Warpgate, so that running sessions end ([ADR-0029](0029-suspend-a-suspect-identity-until-it-is-reauthorised.md)).
+
+**Not tried:** hardware keys, the enrolment of a real device, recordings in S3 or in a store that administrators cannot change, the real Telemetry layer, targets from Git, the emergency account, and any protocol other than SSH.
 
 ## Options considered
 
@@ -96,9 +125,9 @@ On throwaway machines, with Keycloak and OpenBao. One "no" that cannot be solved
 
 ## Verification
 
-Nothing is built or tested. This works when:
+Nothing is built. Warpgate has been tried once, and three of the six answers depend on [conditions](#what-the-trial-showed-on-2-january-2027). This works when:
 
-1. the six questions of the trial are answered "yes", with evidence and a version;
+1. the six questions of the trial are answered "yes", with evidence and a version, and the conditions are in place;
 2. EDG-17 to EDG-20 in [Edge](../layers/edge.md#requirements) pass at the gate of [EN4](../arc42/07-runway.md#en4-let-people-in-one-way);
 3. a second person has read the evidence, as ADR-0035 asks.
 
@@ -106,7 +135,7 @@ Nothing is built or tested. This works when:
 
 Read on 2 January 2027.
 
-- Warpgate: [repository](https://github.com/warp-tech/warpgate), [single sign-on](https://warpgate.null.page/sso/), [session approvals](https://warpgate.null.page/approvals/), [secret backends](https://warpgate.null.page/secret-backends/), [recordings](https://warpgate.null.page/recordings/), [log forwarding](https://warpgate.null.page/log-forwarding/), [GitOps](https://warpgate.null.page/gitops/), [security advisories](https://github.com/warp-tech/warpgate/security/advisories)
+- Warpgate: [repository](https://github.com/warp-tech/warpgate), [single sign-on](https://warpgate.null.page/sso/), [session approvals](https://warpgate.null.page/approvals/), [secret backends](https://warpgate.null.page/secret-backends/), [recordings](https://warpgate.null.page/recordings/), [log forwarding](https://warpgate.null.page/log-forwarding/), [GitOps](https://warpgate.null.page/gitops/), [encryption](https://warpgate.null.page/encryption/), [security advisories](https://github.com/warp-tech/warpgate/security/advisories)
 - [The Bastion: README](https://github.com/ovh/the-bastion) and [security advisories](https://github.com/ovh/the-bastion/security/advisories)
 - [JumpServer: editions compared](https://jumpserver.com/pricing)
 - [HashiCorp Boundary: repository](https://github.com/hashicorp/boundary) and [licence](https://github.com/hashicorp/boundary/blob/main/LICENSE)
