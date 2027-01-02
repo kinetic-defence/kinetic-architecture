@@ -85,6 +85,6 @@ The continuity scenario for OPA looks odd: refusing *stops* work. It is there be
 
 The empty cells are worth a discussion. Control has no requirement for staying available: when it cannot decide, it refuses.
 
-That makes 94 requirements. EDG-17 to EDG-20 are not counted, because [ADR-0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md) is only proposed. The [runway](07-runway.md) says which of them each step must show, so nobody has to meet all at once.
+That makes 94 requirements. EDG-17 to EDG-20 are not counted, because [ADR-0042](../adr/0042-open-management-interfaces-only-through-a-privilege-gate.md) is only proposed. The [runway](07-runway.md) says which of them each step must show, so nobody has to meet all at once.
 
 **Gap:** there are no targets for performance or resource use. They need a target environment.

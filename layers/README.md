@@ -23,7 +23,7 @@ Each KINETIC layer has one document with its purpose, projects, requirements, fa
 | **K** [Kernel](kernel.md) (layer 5) | [Gitleaks](https://github.com/gitleaks/gitleaks), [Trivy](https://trivy.dev/), [cosign](https://www.sigstore.dev/), [Kyverno](https://kyverno.io/), [Tetragon](https://tetragon.io/), [Kairos](https://kairos.io/), [SELinux](https://github.com/SELinuxProject/selinux) or [AppArmor](https://apparmor.net/) |
 | **I** [Identity](identity.md) (layer 2) | [SPIRE](https://spiffe.io/), [OpenBao](https://openbao.org/) |
 | **N** [Network](network.md) (layer 4) | [Cilium](https://cilium.io/), [Calico](https://www.tigera.io/project-calico/), [OPNsense](https://opnsense.org/) or [pfSense CE](https://www.pfsense.org/), [Suricata](https://suricata.io/) |
-| **E** [Edge](edge.md) (layer 1) | [Envoy](https://www.envoyproxy.io/), [Coraza](https://coraza.io/), [Keycloak](https://www.keycloak.org/), [NetBird](https://netbird.io/), [FreeRADIUS](https://www.freeradius.org/), [Apache Guacamole](https://guacamole.apache.org/), [Teleport](https://goteleport.com/) (proposed) |
+| **E** [Edge](edge.md) (layer 1) | [Envoy](https://www.envoyproxy.io/), [Coraza](https://coraza.io/), [Keycloak](https://www.keycloak.org/), [NetBird](https://netbird.io/), [FreeRADIUS](https://www.freeradius.org/), [Apache Guacamole](https://guacamole.apache.org/), [Warpgate](https://github.com/warp-tech/warpgate) (proposed) |
 | **T** [Telemetry](telemetry.md) (layer 6) | [Zeek](https://zeek.org/), [Hubble](https://github.com/cilium/hubble), [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), [VictoriaMetrics](https://victoriametrics.com/), [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/), [vmalert](https://docs.victoriametrics.com/victoriametrics/vmalert/), [Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/), [Perses](https://perses.dev/), [ntfy](https://ntfy.sh/), [Wazuh](https://wazuh.com/), [Mattermost](https://mattermost.com/), [restic](https://restic.net/) |
 | **I** [Intent](intent.md) (layer 7) | [Nautobot](https://docs.nautobot.com/), [midPoint](https://docs.evolveum.com/midpoint/), [Git](https://git-scm.com/), [Forgejo](https://forgejo.org/) or [GitLab](https://docs.gitlab.com/), [Flux](https://fluxcd.io/), [Batfish](https://batfish.org/), [Ansible](https://docs.ansible.com/), [OpenTofu](https://opentofu.org/). For tests only: [Atomic Red Team](https://github.com/redcanaryco/atomic-red-team), [Chaos Mesh](https://chaos-mesh.org/), [ARTEX](https://github.com/BaaRai/ARTEX), [Strix](https://github.com/usestrix/strix) |
 | **C** [Control](control.md) (layer 3) | [Envoy](https://www.envoyproxy.io/), [Cilium](https://cilium.io/), [Open Policy Agent (OPA)](https://www.openpolicyagent.org/) |
@@ -36,7 +36,7 @@ Each KINETIC layer has one document with its purpose, projects, requirements, fa
 
 ## Roles filled since 24 December 2026
 
-These roles had no project, or a new project was asked for. The maintainer has accepted every choice of a project.
+These roles had no project, or a new project was asked for. The maintainer has accepted every choice of a project, except where the status says "Proposed".
 
 | Role | Choice | Decision | Status |
 | :-- | :-- | :-- | :-- |
@@ -58,6 +58,6 @@ These roles had no project, or a new project was asked for. The maintainer has a
 | Limits on every program of a host | SELinux or AppArmor, as the distribution of the host does | [ADR-0026](../adr/0026-confine-programs-with-selinux-or-apparmor.md) | Accepted |
 | Dashboards and alerts | Perses shows, vmalert, Alertmanager and ntfy warn, instead of Grafana | [ADR-0027](../adr/0027-show-telemetry-with-perses-and-alert-with-vmalert.md) | Accepted |
 | Firewall between zones, and detection of known attacks | OPNsense with Suricata. pfSense CE as an alternative | [ADR-0028](../adr/0028-guard-the-zone-borders-with-opnsense-and-suricata.md) | Accepted |
-| Privileged access to management interfaces: recorded sessions, access that ends | Teleport, as the privilege gate. Its licence needs an exception to P7 | [ADR-0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md) | Proposed |
+| Privileged access to management interfaces: recorded sessions, access that ends | A privilege gate. Warpgate is the first candidate, and not tested | [ADR-0042](../adr/0042-open-management-interfaces-only-through-a-privilege-gate.md) | Proposed |
 
 A new project follows [ADR-0006](../adr/0006-reuse-open-source-projects-and-write-mainly-glue-code.md): one layer, a stated purpose, and an OSI-approved licence.

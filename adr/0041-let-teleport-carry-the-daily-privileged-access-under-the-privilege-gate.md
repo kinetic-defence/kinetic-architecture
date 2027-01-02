@@ -4,7 +4,21 @@ Date: 2027-01-01
 
 ## Status
 
-Proposed
+Rejected
+
+The maintainer rejected this record on 2027-01-02: no edition of Teleport meets both the decision below and principle P7. [ADR-0042](0042-open-management-interfaces-only-through-a-privilege-gate.md) proposes the capability again, without choosing a product first.
+
+| This decision needs | Community Edition | Enterprise, on our own machines |
+| :-- | :-- | :-- |
+| Sign-in through the privileged Keycloak, over OpenID Connect (point 2) | **No.** GitHub is the only outside sign-in | Yes |
+| Proof of the device (point 2) | **No** | Yes |
+| Recorded sessions (point 3) | Yes | Yes |
+| A request that a second person approves (point 4) | **No.** Roles can only be requested, on the command line | Yes, in the separate product Identity Governance |
+| Principle P7 | Met, when built from source under AGPL-3.0 | **Not met.** Commercial |
+
+This comes from the maker's [feature matrix](https://goteleport.com/docs/feature-matrix/), read on 2027-01-02, and not from a test.
+
+The text below is kept as it was proposed. One claim in it is wrong: AGPL-3.0 does not forbid selling a modified version. It asks that the source is offered to its users ([section 13](https://www.gnu.org/licenses/agpl-3.0.en.html)).
 
 ## Context
 
