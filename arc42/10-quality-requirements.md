@@ -75,7 +75,7 @@ The continuity scenario for OPA looks odd: refusing *stops* work. It is there be
 
 | Layer | Requirements | Stop an attack | Prove or report | Keep it running or restore it |
 | :-- | :-: | :-- | :-- | :-- |
-| [Edge](../layers/edge.md) | 20 | EDG-01 to EDG-06, 08, 10, 11, 13, 14, 16, 17, 19 | EDG-15, 18 | EDG-07, 09, 12, 20 |
+| [Edge](../layers/edge.md) | 16 | EDG-01 to EDG-06, 08, 10, 11, 13, 14, 16 | EDG-15 | EDG-07, 09, 12 |
 | [Identity](../layers/identity.md) | 9 | IDN-01, 02, 04, 06, 07, 09 | IDN-03 | IDN-05, 08 |
 | [Control](../layers/control.md) | 8 | CTL-01 to CTL-04, 06 to 08 | CTL-05 | |
 | [Network](../layers/network.md) | 10 | NET-01, 03, 04, 06 to 10 | NET-02, 05 | |
@@ -85,6 +85,6 @@ The continuity scenario for OPA looks odd: refusing *stops* work. It is there be
 
 The empty cells are worth a discussion. Control has no requirement for staying available: when it cannot decide, it refuses.
 
-That makes 98 requirements. The [runway](07-runway.md) says which of them each step must show, so nobody has to meet all at once.
+That makes 94 requirements. EDG-17 to EDG-20 are not counted, because [ADR-0042](../adr/0042-open-management-interfaces-only-through-a-privilege-gate.md) is only proposed. The [runway](07-runway.md) says which of them each step must show, so nobody has to meet all at once.
 
 **Gap:** there are no targets for performance or resource use. They need a target environment.

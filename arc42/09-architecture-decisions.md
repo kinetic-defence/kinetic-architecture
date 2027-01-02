@@ -63,11 +63,12 @@ Each important decision has an **architecture decision record** (ADR): a short n
 | [0038](../adr/0038-trust-nothing-by-itself-and-act-when-anything-leaves-its-declared-role.md) | Trust nothing by itself, and act when anything leaves its declared role | Accepted |
 | [0039](../adr/0039-let-the-called-service-check-the-identity-of-its-caller.md) | Let the called service check the identity of its caller | Accepted |
 | [0040](../adr/0040-show-every-gap-between-the-architecture-and-what-runs-in-a-console-of-our-own.md) | Show every gap between the architecture and what runs in a console of our own | Accepted |
-| [0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md) | Let Teleport carry the daily privileged access, under the privilege gate | Accepted |
+| [0041](../adr/0041-let-teleport-carry-the-daily-privileged-access-under-the-privilege-gate.md) | Let Teleport carry the daily privileged access, under the privilege gate | Rejected |
+| [0042](../adr/0042-open-management-interfaces-only-through-a-privilege-gate.md) | Open management interfaces only through a privilege gate | Proposed |
 
 ### How they depend on each other
 
-An arrow means "makes sense only with". All that are shown are accepted. The superseded 0003 and the rejected 0013 are left out. If a decision changes, look at what points to it.
+An arrow means "makes sense only with". All that are shown are accepted, except 0042, which is proposed and grey. The superseded 0003 and the rejected 0013 and 0041 are left out. If a decision changes, look at what points to it.
 
 ```mermaid
 flowchart BT
@@ -164,17 +165,20 @@ flowchart BT
     A40 --> A27
     A40 --> A35
     A40 --> A37
-    A41["0041<br/>Teleport,<br/>privilege gate"] --> A30
-    A41 --> A35
-    A41 --> A34
+    A42["0042<br/>Privilege gate"] --> A30
+    A42 --> A32
+    A42 --> A35
+    A42 --> A34
     classDef k fill:#1D4ED8,stroke:#162436,color:#FFFFFF
     classDef n fill:#475569,stroke:#162436,color:#FFFFFF
     classDef d fill:#162436,stroke:#A5C0FF,color:#FFFFFF
     classDef h fill:#0F766E,stroke:#162436,color:#FFFFFF
     class A1,A2,A4,A5,A6,A7,A8,A9,A10,A11,A12,A14,A15,A16,A17,A18,A19,A20,A21,A22,A23,A24,A25,A26,A27,A28,A29,A30,A31,A32,A33,A34,A35,A36,A37,A38,A39,A40 h
+    classDef p fill:#475569,stroke:#162436,color:#FFFFFF
+    class A42 p
 ```
 
-**No record is left to decide.** 0040 adds a console that shows the gaps, beside the dashboards of 0027. 0028 answers the question of 0002 about firewall platforms. 0027 changes one point of 0019: who shows, and who warns. 0039 carries out 0038, and changes 0017: the called service checks its caller, and Cilium is the fallback. 0034 adds one named exception to the five zones of 0015. 0037 adds a third group of runners to 0012. 0032 adds a trust domain for devices to 0014. The [runway](07-runway.md#decisions-that-the-runway-waits-for) lists other choices that it still waits for. 0017 takes the place of both 0003 and 0013.
+**One record is left to decide:** 0042, which asks for a privilege gate in front of the management interfaces. It takes up what 0041 wanted, and waits for a trial. 0040 adds a console that shows the gaps, beside the dashboards of 0027. 0028 answers the question of 0002 about firewall platforms. 0027 changes one point of 0019: who shows, and who warns. 0039 carries out 0038, and changes 0017: the called service checks its caller, and Cilium is the fallback. 0034 adds one named exception to the five zones of 0015. 0037 adds a third group of runners to 0012. 0032 adds a trust domain for devices to 0014. The [runway](07-runway.md#decisions-that-the-runway-waits-for) lists other choices that it still waits for. 0017 takes the place of both 0003 and 0013.
 
 0002, 0009, 0012, 0017 to 0020, and 0022 to 0040 were accepted with tests still open. Each record names them under Verification.
 
