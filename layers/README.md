@@ -58,6 +58,6 @@ These roles had no project, or a new project was asked for. The maintainer has a
 | Limits on every program of a host | SELinux or AppArmor, as the distribution of the host does | [ADR-0026](../adr/0026-confine-programs-with-selinux-or-apparmor.md) | Accepted |
 | Dashboards and alerts | Perses shows, vmalert, Alertmanager and ntfy warn, instead of Grafana | [ADR-0027](../adr/0027-show-telemetry-with-perses-and-alert-with-vmalert.md) | Accepted |
 | Firewall between zones, and detection of known attacks | OPNsense with Suricata. pfSense CE as an alternative | [ADR-0028](../adr/0028-guard-the-zone-borders-with-opnsense-and-suricata.md) | Accepted |
-| Privileged access to management interfaces: recorded sessions, access that ends | A privilege gate. Warpgate is the first candidate, and not tested | [ADR-0042](../adr/0042-open-management-interfaces-only-through-a-privilege-gate.md) | Proposed |
+| Privileged access to management interfaces: recorded sessions, access that ends | A privilege gate. Warpgate is the first candidate, tried once and not built | [ADR-0042](../adr/0042-open-management-interfaces-only-through-a-privilege-gate.md) | Proposed |
 
 A new project follows [ADR-0006](../adr/0006-reuse-open-source-projects-and-write-mainly-glue-code.md): one layer, a stated purpose, and an OSI-approved licence.

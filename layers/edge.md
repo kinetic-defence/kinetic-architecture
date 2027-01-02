@@ -31,7 +31,7 @@ Expose as little as possible, and verify every user and request that enters.
 |  | [NetBird](https://netbird.io/) | The only daily path towards management interfaces, over WireGuard. It opens none by itself | BSD-3-Clause; AGPL-3.0 for the management, signal and relay services | Added |
 |  | [FreeRADIUS](https://www.freeradius.org/) | Admits wired and wireless clients to the network | GPL-2.0 | Initial |
 |  | [Apache Guacamole](https://guacamole.apache.org/) | **Out-of-band road:** opens consoles when the identity services are down. Stands on an island of its own, behind its own WireGuard tunnel. Not for daily administration ([ADR-0034](../adr/0034-reach-consoles-out-of-band-with-guacamole-when-identity-services-are-down.md)) | Apache-2.0 | Added |
-|  | [Warpgate](https://github.com/warp-tech/warpgate) | **Privilege gate (proposed, not tested):** the only daily path from the management entrance to a management interface. Records sessions, ends them, and stores no console password. A candidate under [ADR-0035](../adr/0035-judge-each-product-by-the-capability-that-it-provides.md); proposed in [ADR-0042](../adr/0042-open-management-interfaces-only-through-a-privilege-gate.md) | Apache-2.0 | Proposed |
+|  | [Warpgate](https://github.com/warp-tech/warpgate) | **Privilege gate (proposed, tried once, not built):** the only daily path from the management entrance to a management interface. Records sessions, ends them, and stores no console password. A candidate under [ADR-0035](../adr/0035-judge-each-product-by-the-capability-that-it-provides.md); proposed in [ADR-0042](../adr/0042-open-management-interfaces-only-through-a-privilege-gate.md) | Apache-2.0 | Proposed |
 
 Envoy also stands at the **management entrance**. It lets a person through only together with a listed device ([ADR-0032](../adr/0032-give-end-user-devices-their-own-identity-starting-with-linux-administrator-workstations.md)).
 
@@ -91,5 +91,5 @@ None is implemented yet. EDG-03 was [tried on throwaway machines](../arc42/08-in
 
 ## Open questions
 
-- Can Warpgate be the privilege gate? [Six questions of a trial](../adr/0042-open-management-interfaces-only-through-a-privilege-gate.md#the-trial) decide it.
+- Can Warpgate be the privilege gate? [A first trial](../adr/0042-open-management-interfaces-only-through-a-privilege-gate.md#what-the-trial-showed-on-2-january-2027) did not rule it out, and set seven conditions. Recordings in Telemetry, hardware keys and targets from Git are still to be tried.
 - Is network access control needed in the first version?
